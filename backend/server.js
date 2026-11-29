@@ -3,6 +3,7 @@ const cors = require('cors');
 require('dotenv').config();
 const db = require('./db');
 const authRoutes = require('./routes/auth');
+const profileRoutes = require('./routes/profile'); // <-- 1. Import profile routes
 const expensesRoutes = require('./routes/expenses');
 const accountsRoutes = require('./routes/accounts');
 const dashboardRoutes = require('./routes/dashboard');
@@ -26,6 +27,7 @@ app.get('/api/health', async (req, res) => {
 
 // API Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/profile', profileRoutes); // <-- 2. Mount /api/profile
 app.use('/api/expenses', expensesRoutes);
 app.use('/api/accounts', accountsRoutes);
 app.use('/api/dashboard', dashboardRoutes);

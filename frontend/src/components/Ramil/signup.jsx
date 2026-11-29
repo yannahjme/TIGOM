@@ -12,6 +12,7 @@ export default function Signup() {
   });
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -20,15 +21,17 @@ export default function Signup() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
-    if (
-      !formData.fullname ||
-      !formData.email ||
-      !formData.password
-    ) {
+    if (!formData.fullname || !formData.email || !formData.password) {
       setError("Please fill in all fields.");
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      setError("Password must be at least 6 characters.");
       return;
     }
 
@@ -37,15 +40,32 @@ export default function Signup() {
       return;
     }
 
-    localStorage.setItem(
-      "user",
-      JSON.stringify({
-        fullname: formData.fullname,
-        email: formData.email,
-      })
-    );
+    try {
+      setLoading(true);
+      const res = await fetch("http://localhost:3001/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullname: formData.fullname,
+          email: formData.email,
+          password: formData.password,
+        }),
+      });
 
-    navigate("/");
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.message || data.error || "Sign up failed.");
+        return;
+      }
+
+      localStorage.setItem("user", JSON.stringify(data.user));
+      navigate("/");
+    } catch (err) {
+      setError("Cannot connect to server. Make sure the backend is running.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -151,9 +171,10 @@ export default function Signup() {
 
             <button
               type="submit"
-              className="w-full bg-green-700 text-white py-3 rounded-lg hover:bg-green-800 transition"
+              disabled={loading}
+              className="w-full bg-green-700 text-white py-3 rounded-lg hover:bg-green-800 transition disabled:opacity-50"
             >
-              Gumawa ng Account
+              {loading ? "Ginagawa ang Account..." : "Gumawa ng Account"}
             </button>
           </form>
 

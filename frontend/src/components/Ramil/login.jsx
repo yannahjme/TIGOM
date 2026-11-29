@@ -10,6 +10,9 @@ export default function Login() {
     remember: false,
   });
 
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
@@ -19,13 +22,40 @@ export default function Login() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
-    // Temporary Login
-    if (formData.email && formData.password) {
+    if (!formData.email || !formData.password) {
+      setError("Ilagay ang iyong email at password.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const res = await fetch("http://localhost:3001/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.message || data.error || "Invalid email or password.");
+        return;
+      }
+
       localStorage.setItem("isLoggedIn", "true");
+      localStorage.setItem("user", JSON.stringify(data.user));
       navigate("/profile");
+    } catch (err) {
+      setError("Cannot connect to server. Make sure the backend is running.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -72,6 +102,12 @@ export default function Login() {
             Balik ka na. Handa na ang dashboard mo.
           </p>
 
+          {error && (
+            <div className="bg-red-100 text-red-600 p-3 rounded mb-4">
+              {error}
+            </div>
+          )}
+
           <div className="mb-4">
             <label>Email</label>
             <input
@@ -117,9 +153,10 @@ export default function Login() {
 
           <button
             type="submit"
-            className="w-full bg-green-700 text-white p-3 rounded-lg"
+            disabled={loading}
+            className="w-full bg-green-700 text-white p-3 rounded-lg disabled:opacity-50"
           >
-            Mag-log in
+            {loading ? "Nagla-log in..." : "Mag-log in"}
           </button>
         </form>
       </div>
