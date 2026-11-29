@@ -1,3 +1,10 @@
+<<<<<<< HEAD
 ﻿node_modules/
 dist/
 .env
+=======
+node_modules/
+.env
+backend/uploads/*
+!backend/uploads/.gitkeep
+>>>>>>> fc43eb61497bf9321491dfc30689e08b9d75fd90
