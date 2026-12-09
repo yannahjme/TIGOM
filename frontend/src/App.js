@@ -5,8 +5,10 @@ import {
   Route,
   Navigate,
   useLocation,
+  useNavigate,
 } from "react-router-dom";
 
+// Ramil - Authentication & Profile
 import Login from "./components/Ramil/login";
 import Signup from "./components/Ramil/signup";
 import ForgotPassword from "./components/Ramil/forgotpassword";
@@ -15,11 +17,48 @@ import Profile from "./components/Ramil/profile";
 import AccountOverview from "./components/Ramil/accountoverview";
 import NavigationBar from "./components/Ramil/navigationbar";
 
+// Pauline & Cj Pages
 import Dashboard from "./pages/Pauline/Dashboard";
 import NotificationCenter from "./pages/Cj/NotificationCenter";
 
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error, info) {
+    console.error("App render error:", error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return React.createElement(
+        "div",
+        { className: "min-h-screen bg-red-50 text-red-900 p-6 font-mono" },
+        React.createElement(
+          "h2",
+          { className: "text-lg font-bold mb-2" },
+          "Component Render Error"
+        ),
+        React.createElement(
+          "pre",
+          { className: "whitespace-pre-wrap text-sm" },
+          this.state.error?.message || String(this.state.error)
+        )
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function AppContent() {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const authPages = [
     "/",
@@ -31,16 +70,25 @@ function AppContent() {
 
   const hideNavbar = authPages.includes(location.pathname);
 
+  const handleCloseNotifications = () => {
+    navigate("/dashboard");
+  };
+
   return React.createElement(
     "div",
-    { className: "min-h-screen bg-gray-50 flex" },
+    {
+      className: hideNavbar
+        ? "min-h-screen bg-gray-50"
+        : "min-h-screen flex items-start bg-gray-50",
+    },
     !hideNavbar && React.createElement(NavigationBar),
     React.createElement(
-      "div",
-      { className: "flex-1 min-w-0" },
+      "main",
+      { className: hideNavbar ? "w-full" : "flex-1 min-w-0" },
       React.createElement(
         Routes,
         null,
+        // Authentication
         React.createElement(Route, { path: "/", element: React.createElement(Login) }),
         React.createElement(Route, { path: "/login", element: React.createElement(Login) }),
         React.createElement(Route, { path: "/signup", element: React.createElement(Signup) }),
@@ -52,6 +100,7 @@ function AppContent() {
           path: "/reset-password",
           element: React.createElement(PasswordReset),
         }),
+        // Main App Pages
         React.createElement(Route, {
           path: "/dashboard",
           element: React.createElement(Dashboard),
@@ -66,8 +115,12 @@ function AppContent() {
         }),
         React.createElement(Route, {
           path: "/notifications",
-          element: React.createElement(NotificationCenter),
+          element: React.createElement(NotificationCenter, {
+            onClose: handleCloseNotifications,
+            onCloseNotification: handleCloseNotifications,
+          }),
         }),
+        // Fallback
         React.createElement(Route, {
           path: "*",
           element: React.createElement(Navigate, { to: "/", replace: true }),
@@ -79,8 +132,12 @@ function AppContent() {
 
 export default function App() {
   return React.createElement(
-    BrowserRouter,
+    ErrorBoundary,
     null,
-    React.createElement(AppContent)
+    React.createElement(
+      BrowserRouter,
+      null,
+      React.createElement(AppContent)
+    )
   );
 }
