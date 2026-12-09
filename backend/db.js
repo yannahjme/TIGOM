@@ -1,14 +1,72 @@
-const mysql = require('mysql2/promise');
-require('dotenv').config();
+const sqlite3 = require('sqlite3');
+const { open } = require('sqlite');
+const path = require('path');
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'tigom_db',
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
+const dbPath = path.join(__dirname, 'tigom.db');
+
+const dbPromise = open({
+  filename: dbPath,
+  driver: sqlite3.Database,
+}).then(async (db) => {
+  await db.exec('PRAGMA foreign_keys = ON;');
+
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      user_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      full_name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      avatar_url TEXT,
+      currency TEXT DEFAULT 'PHP',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS accounts (
+      account_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      account_name TEXT NOT NULL,
+      account_type TEXT DEFAULT 'Cash',
+      balance REAL DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS expenses (
+      expense_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      account_id INTEGER,
+      category TEXT NOT NULL,
+      amount REAL NOT NULL,
+      description TEXT,
+      expense_date TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+      FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE SET NULL
+    );
+  `);
+
+  console.log('SQLite database ready at:', dbPath);
+  return db;
 });
 
-module.exports = pool;
+dbPromise.catch((err) => {
+  console.error('SQLite initialization error:', err);
+});
+
+// Works BOTH when called directly (db.query) AND after await (const db = await dbPromise; db.query)
+const queryWrapper = async (sql, params = []) => {
+  const db = await dbPromise;
+  const trimmed = sql.trim().toUpperCase();
+
+  if (trimmed.startsWith('SELECT') || trimmed.startsWith('PRAGMA') || trimmed.startsWith('WITH')) {
+    const rows = await db.all(sql, params);
+    return [rows];
+  } else {
+    const result = await db.run(sql, params);
+    return [{ insertId: result.lastID, affectedRows: result.changes }];
+  }
+};
+
+dbPromise.query = queryWrapper;
+
+module.exports = dbPromise;

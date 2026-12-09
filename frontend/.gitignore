@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# SQLite database files
+backend/tigom.db
+backend/tigom.db-journal
+backend/tigom.db-wal
+backend/tigom.db-shm
+*.db
+*.sqlite
+*.sqlite3
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
