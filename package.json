@@ -1,5 +1,8 @@
 {
   "devDependencies": {
     "concurrently": "^10.1.0"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5"
   }
 }

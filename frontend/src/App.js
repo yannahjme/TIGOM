@@ -7,7 +7,6 @@ import {
   useLocation,
 } from "react-router-dom";
 
-// Ramil - Authentication & Profile
 import Login from "./components/Ramil/login";
 import Signup from "./components/Ramil/signup";
 import ForgotPassword from "./components/Ramil/forgotpassword";
@@ -16,7 +15,6 @@ import Profile from "./components/Ramil/profile";
 import AccountOverview from "./components/Ramil/accountoverview";
 import NavigationBar from "./components/Ramil/navigationbar";
 
-// Pauline & Cj Pages
 import Dashboard from "./pages/Pauline/Dashboard";
 import NotificationCenter from "./pages/Cj/NotificationCenter";
 
@@ -33,35 +31,56 @@ function AppContent() {
 
   const hideNavbar = authPages.includes(location.pathname);
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {!hideNavbar && <NavigationBar />}
-
-      <Routes>
-        {/* Authentication */}
-        <Route path="/" element={<Login />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<PasswordReset />} />
-
-        {/* Main App Pages */}
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/account-overview" element={<AccountOverview />} />
-        <Route path="/notifications" element={<NotificationCenter />} />
-
-        {/* Fallback */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </div>
+  return React.createElement(
+    "div",
+    { className: "min-h-screen bg-gray-50 flex" },
+    !hideNavbar && React.createElement(NavigationBar),
+    React.createElement(
+      "div",
+      { className: "flex-1 min-w-0" },
+      React.createElement(
+        Routes,
+        null,
+        React.createElement(Route, { path: "/", element: React.createElement(Login) }),
+        React.createElement(Route, { path: "/login", element: React.createElement(Login) }),
+        React.createElement(Route, { path: "/signup", element: React.createElement(Signup) }),
+        React.createElement(Route, {
+          path: "/forgot-password",
+          element: React.createElement(ForgotPassword),
+        }),
+        React.createElement(Route, {
+          path: "/reset-password",
+          element: React.createElement(PasswordReset),
+        }),
+        React.createElement(Route, {
+          path: "/dashboard",
+          element: React.createElement(Dashboard),
+        }),
+        React.createElement(Route, {
+          path: "/profile",
+          element: React.createElement(Profile),
+        }),
+        React.createElement(Route, {
+          path: "/account-overview",
+          element: React.createElement(AccountOverview),
+        }),
+        React.createElement(Route, {
+          path: "/notifications",
+          element: React.createElement(NotificationCenter),
+        }),
+        React.createElement(Route, {
+          path: "*",
+          element: React.createElement(Navigate, { to: "/", replace: true }),
+        })
+      )
+    )
   );
 }
 
 export default function App() {
-  return (
-    <BrowserRouter>
-      <AppContent />
-    </BrowserRouter>
+  return React.createElement(
+    BrowserRouter,
+    null,
+    React.createElement(AppContent)
   );
 }
