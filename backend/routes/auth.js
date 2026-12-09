@@ -1,7 +1,11 @@
 const express = require('express');
 const router = express.Router();
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const dbPromise = require('../db');
+
+// Store short-lived reset tokens in memory (15 mins) so no SQLite schema change is required
+const resetTokens = new Map();
 
 // REGISTER / SIGNUP
 const handleRegister = async (req, res) => {
@@ -102,6 +106,107 @@ router.post('/login', async (req, res) => {
     });
   } catch (err) {
     console.error('Login error:', err);
+    res.status(500).json({ error: err.message, message: err.message });
+  }
+});
+
+// FORGOT PASSWORD: Verify email & generate a 15-minute reset token
+router.post('/forgot-password', async (req, res) => {
+  const email = (req.body.email || '').trim().toLowerCase();
+
+  if (!email) {
+    return res.status(400).json({
+      error: 'email is required',
+      message: 'Please enter your email address.',
+    });
+  }
+
+  try {
+    const db = await dbPromise;
+    const user = await db.get('SELECT user_id, email FROM users WHERE email = ?', [email]);
+
+    if (!user) {
+      return res.status(404).json({
+        error: 'Account not found',
+        message: 'No account found with that email address.',
+      });
+    }
+
+    const token = crypto.randomBytes(3).toString('hex').toUpperCase();
+    resetTokens.set(email, {
+      token,
+      expiresAt: Date.now() + 15 * 60 * 1000,
+    });
+
+    res.json({
+      message: 'Reset code generated. Enter it below along with your new password.',
+      email,
+      resetToken: token,
+    });
+  } catch (err) {
+    console.error('Forgot password error:', err);
+    res.status(500).json({ error: err.message, message: err.message });
+  }
+});
+
+// RESET PASSWORD: Update password_hash in SQLite
+router.post('/reset-password', async (req, res) => {
+  const email = (req.body.email || '').trim().toLowerCase();
+  const resetToken = (req.body.resetToken || req.body.token || '').trim().toUpperCase();
+  const newPassword = req.body.newPassword || req.body.password || '';
+
+  if (!email || !newPassword) {
+    return res.status(400).json({
+      error: 'email and newPassword are required',
+      message: 'Email and new password are required.',
+    });
+  }
+
+  if (newPassword.length < 6) {
+    return res.status(400).json({
+      error: 'Password too short',
+      message: 'New password must be at least 6 characters.',
+    });
+  }
+
+  try {
+    const entry = resetTokens.get(email);
+    if (!entry || Date.now() > entry.expiresAt) {
+      return res.status(400).json({
+        error: 'Invalid or expired reset code',
+        message: 'Reset code is missing or expired. Request a new one first.',
+      });
+    }
+
+    if (resetToken && resetToken !== entry.token) {
+      return res.status(400).json({
+        error: 'Invalid reset code',
+        message: 'Reset code does not match.',
+      });
+    }
+
+    const db = await dbPromise;
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    const result = await db.run(
+      'UPDATE users SET password_hash = ? WHERE email = ?',
+      [hashedPassword, email]
+    );
+
+    if (!result || result.changes === 0) {
+      return res.status(404).json({
+        error: 'User not found',
+        message: 'User not found.',
+      });
+    }
+
+    resetTokens.delete(email);
+
+    res.json({
+      message: 'Password updated successfully. You can now log in.',
+    });
+  } catch (err) {
+    console.error('Reset password error:', err);
     res.status(500).json({ error: err.message, message: err.message });
   }
 });

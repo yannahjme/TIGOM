@@ -1,0 +1,158 @@
+import React from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import {
+  Home,
+  User,
+  Users,
+  Bell,
+  PlusCircle,
+  Tag,
+  FileText,
+  Wallet,
+  HandCoins,
+  Goal,
+  BarChart3,
+  Settings,
+  LogOut,
+} from "lucide-react";
+
+const menuItems = [
+  { name: "Dashboard", path: "/dashboard", icon: Home, ready: true },
+  { name: "Profile", path: "/profile", icon: User, ready: true },
+  { name: "Account Overview", path: "/account-overview", icon: Users, ready: true },
+  { name: "Notifications", path: "/notifications", icon: Bell, ready: true },
+  { name: "Add Expense", path: "/transactions", icon: PlusCircle, ready: false },
+  { name: "Categories", path: "/budget-management", icon: Tag, ready: false },
+  { name: "Transaction History", path: "/transactions", icon: FileText, ready: false },
+  { name: "Allowance & Budget", path: "/budget-management", icon: Wallet, ready: false },
+  { name: "Debt Tracker", path: "/savings", icon: HandCoins, ready: false },
+  { name: "Savings Goals", path: "/savings", icon: Goal, ready: false },
+  { name: "Analytics", path: "/analytics", icon: BarChart3, ready: false },
+  { name: "Settings", path: "/settings", icon: Settings, ready: false },
+];
+
+export default function NavigationBar() {
+  const navigate = useNavigate();
+
+  let currentUser = null;
+  try {
+    const raw =
+      localStorage.getItem("tigomUser") || sessionStorage.getItem("tigomUser");
+    currentUser = raw ? JSON.parse(raw) : null;
+  } catch {
+    currentUser = null;
+  }
+
+  const displayName =
+    currentUser?.full_name || currentUser?.fullname || "Ramil Putrido";
+  const displayEmail = currentUser?.email || "ramil@email.com";
+  const initials = displayName.trim().charAt(0).toUpperCase() || "R";
+
+  const handleLogout = () => {
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("tigomUser");
+    localStorage.removeItem("tigomToken");
+    localStorage.removeItem("tigom_token");
+    sessionStorage.removeItem("tigomUser");
+    sessionStorage.removeItem("tigomToken");
+    navigate("/login");
+  };
+
+  return (
+    <aside className="w-[320px] shrink-0 min-h-screen bg-white border-r flex flex-col justify-between">
+      {/* Top Section */}
+      <div>
+        {/* Logo */}
+        <div className="p-6 flex items-center gap-4">
+          <div className="w-12 h-12 bg-green-700 rounded-2xl flex items-center justify-center">
+            <Wallet className="text-white" size={24} />
+          </div>
+
+          <h1 className="text-4xl font-bold text-gray-900">TIGOM</h1>
+        </div>
+
+        {/* Savings Card */}
+        <div className="mx-5 mb-6 bg-gray-100 rounded-3xl p-5">
+          <p className="uppercase text-xs tracking-[3px] text-gray-500">
+            Current Savings
+          </p>
+
+          <h2 className="text-4xl font-bold mt-2 text-gray-900">₱365</h2>
+        </div>
+
+        {/* Navigation */}
+        <nav className="px-4 max-h-[420px] overflow-y-auto">
+          <ul className="space-y-1.5">
+            {menuItems.map((item) => {
+              const Icon = item.icon;
+
+              if (!item.ready) {
+                return (
+                  <li key={`${item.name}-${item.path}`}>
+                    <button
+                      type="button"
+                      disabled
+                      title="Route not connected yet"
+                      className="flex items-center justify-between w-full px-4 py-3 rounded-xl text-gray-400 cursor-not-allowed text-left text-sm"
+                    >
+                      <span className="flex items-center gap-3">
+                        <Icon size={20} />
+                        {item.name}
+                      </span>
+                      <span className="text-[11px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded">
+                        Soon
+                      </span>
+                    </button>
+                  </li>
+                );
+              }
+
+              return (
+                <li key={`${item.name}-${item.path}`}>
+                  <NavLink
+                    to={item.path}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium transition ${
+                        isActive
+                          ? "bg-green-100 text-green-800 font-semibold"
+                          : "hover:bg-green-50 text-gray-700"
+                      }`
+                    }
+                  >
+                    <Icon size={20} />
+                    {item.name}
+                  </NavLink>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+
+      {/* Bottom User Section */}
+      <div className="border-t p-6">
+        <div className="flex items-center gap-4 mb-6">
+          <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center font-bold text-green-700 shrink-0">
+            {initials}
+          </div>
+
+          <div className="min-w-0">
+            <h3 className="font-semibold text-gray-900 truncate">
+              {displayName}
+            </h3>
+            <p className="text-sm text-gray-500 truncate">{displayEmail}</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex items-center gap-4 text-gray-700 hover:text-red-600 font-medium cursor-pointer"
+        >
+          <LogOut size={22} />
+          Log Out
+        </button>
+      </div>
+    </aside>
+  );
+}
