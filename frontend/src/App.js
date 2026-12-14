@@ -17,6 +17,11 @@ import Profile from "./components/Ramil/profile";
 import AccountOverview from "./components/Ramil/accountoverview";
 import NavigationBar from "./components/Ramil/navigationbar";
 
+// Von - Wishlist, Reports & Analytics, Settings
+import Wishlist from "./components/Von/Wishlist";
+import Analytics from "./components/Von/Reports&analytics/analytics";
+import Settings from "./components/Von/settings";
+
 // Pauline & Cj Pages
 import Dashboard from "./pages/Pauline/Dashboard";
 import NotificationCenter from "./pages/Cj/NotificationCenter";
@@ -119,6 +124,18 @@ function AppContent() {
             onClose: handleCloseNotifications,
             onCloseNotification: handleCloseNotifications,
           }),
+        }),
+        React.createElement(Route, {
+          path: "/wishlist",
+          element: React.createElement(Wishlist),
+        }),
+        React.createElement(Route, {
+          path: "/analytics",
+          element: React.createElement(Analytics),
+        }),
+        React.createElement(Route, {
+          path: "/settings",
+          element: React.createElement(Settings),
         }),
         // Fallback
         React.createElement(Route, {
