@@ -7,6 +7,10 @@ const profileRoutes = require('./routes/profile');
 const expensesRoutes = require('./routes/expenses');
 const accountsRoutes = require('./routes/accounts');
 const dashboardRoutes = require('./routes/dashboard');
+// Von's components
+const wishlistRoutes = require('./routes/Von/wishlist');
+const reportsRoutes = require('./routes/Von/reports');
+const settingsRoutes = require('./routes/Von/settings');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -32,6 +36,9 @@ app.use('/api/profile', profileRoutes);
 app.use('/api/expenses', expensesRoutes);
 app.use('/api/accounts', accountsRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/wishlist', wishlistRoutes);
+app.use('/api/reports', reportsRoutes);
+app.use('/api/settings', settingsRoutes);
 
 app.listen(PORT, () => {
   console.log(`TIGOM backend running on http://localhost:${PORT}`);
