@@ -26,6 +26,7 @@ import Settings from "./components/Von/settings";
 
 // Pauline & Cj Pages
 import Dashboard from "./pages/Pauline/Dashboard";
+import Categories from "./pages/Pauline/Categories";
 import NotificationCenter from "./pages/Cj/NotificationCenter";
 import Transactions from "./pages/Cj/Transactions";
 import CategoryBudgetCard from "./pages/Cj/CategoryBudgetCard";
@@ -227,11 +228,7 @@ function AppContent() {
         }),
         React.createElement(Route, {
           path: "/categories",
-          element: React.createElement(
-            "div",
-            { className: "p-6 sm:p-8" },
-            React.createElement(CategoryBudgetCard)
-          ),
+          element: React.createElement(Categories),
         }),
 
         // Fallback
