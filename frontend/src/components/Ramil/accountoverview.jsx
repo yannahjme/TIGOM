@@ -71,7 +71,6 @@ const isIncomeTransaction = (tx) => {
   return Number(tx.amount || 0) > 0;
 };
 
-// Your wallets. The sum of their balances is the Dashboard's "Total balance".
 export default function AccountOverview() {
   const navigate = useNavigate();
   const userId = getUserId();
@@ -89,7 +88,6 @@ export default function AccountOverview() {
     []
   );
 
-  // Quick income selector state
   const [selectedSource, setSelectedSource] = useState("Allowance");
   const [incomeAmount, setIncomeAmount] = useState("");
   const [incomeWalletId, setIncomeWalletId] = useState("");
@@ -121,7 +119,7 @@ export default function AccountOverview() {
 
   useEffect(() => {
     load();
-    // An entry added elsewhere changes a wallet balance, so reload
+
     return onDataChanged(load);
   }, [load]);
 
@@ -209,7 +207,6 @@ export default function AccountOverview() {
     try {
       let targetAccount = accounts.find((a) => String(a.id) === String(incomeWalletId));
 
-      // Create a default Cash wallet if the user doesn't have any wallet yet
       if (!targetAccount) {
         const created = await api("/api/accounts", {
           method: "POST",
