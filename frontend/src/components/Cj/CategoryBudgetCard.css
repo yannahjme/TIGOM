@@ -1,0 +1,283 @@
+/* Main container */
+.category-budget-container {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Monthly spending limit card */
+.budget-summary-card {
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  border: 1px solid #e8eae6;
+  border-radius: 18px;
+}
+
+.budget-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.budget-label {
+  margin: 0 0 7px;
+  color: #777e77;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+}
+
+.budget-card-top h2 {
+  margin: 0;
+  color: #252b27;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.budget-percentage {
+  padding: 6px 12px;
+  color: #557d60;
+  background-color: #e8f1e9;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.budget-progress {
+  width: 100%;
+  height: 5px;
+  margin-bottom: 17px;
+  overflow: hidden;
+  background-color: #f0f0ed;
+  border-radius: 10px;
+}
+
+.budget-progress-fill {
+  height: 100%;
+  background-color: #43875d;
+  border-radius: 10px;
+  transition: width 0.3s ease;
+}
+
+.budget-description {
+  margin: 0;
+  color: #777e77;
+  font-size: 13px;
+}
+
+/* Expense and income sections */
+.category-section {
+  margin-top: 28px;
+}
+
+.category-section-title {
+  margin: 0 0 12px 2px;
+  color: #252b27;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Category card grid */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Individual category cards */
+.category-card {
+  box-sizing: border-box;
+  padding: 20px;
+  background-color: #ffffff;
+  border: 1px solid #e8eae6;
+  border-radius: 17px;
+  transition: box-shadow 0.2s ease;
+}
+
+.category-card:hover {
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.category-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+/* Category icon and text */
+.category-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.category-icon {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 17px;
+}
+
+.category-info h4 {
+  margin: 0 0 4px;
+  color: #252b27;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.category-info p {
+  margin: 0;
+  color: #858b85;
+  font-size: 11px;
+}
+
+/* Expense spending information */
+.category-spending-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 9px;
+  color: #444b45;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.category-spending-info span:last-child {
+  color: #858b85;
+  font-weight: 500;
+}
+
+/* Expense progress bars */
+.category-progress {
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  background-color: #f0f0ed;
+  border-radius: 10px;
+}
+
+.category-progress-fill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.3s ease;
+}
+
+/* Income cards */
+.income-section {
+  margin-top: 30px;
+}
+
+.income-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 130px;
+  gap: 20px;
+}
+
+.income-amount {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 13px;
+  border-top: 1px solid #f0f0ed;
+}
+
+.income-amount span:first-child {
+  color: #252b27;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.income-received-label {
+  color: #858b85;
+  font-size: 11px;
+}
+
+/* Responsive layout */
+@media (max-width: 900px) {
+  .category-grid,
+  .income-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .category-grid,
+  .income-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .budget-summary-card {
+    padding: 18px;
+  }
+
+  .category-card {
+    padding: 16px;
+  }
+
+  .budget-card-top h2 {
+    font-size: 24px;
+  }
+}
+
+
+/* Top summary row: monthly budget + category count */
+.category-summary-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(220px, 0.9fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.category-count-card {
+  box-sizing: border-box;
+  padding: 24px;
+  background-color: #ffffff;
+  border: 1px solid #e8eae6;
+  border-radius: 18px;
+}
+
+.category-count-card h2 {
+  margin: 0 0 5px;
+  color: #252b27;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.category-count-description {
+  margin: 0;
+  color: #777e77;
+  font-size: 12px;
+}
+
+.category-count-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.category-count-dots span {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+/* Keep the two summary cards stacked on smaller screens */
+@media (max-width: 700px) {
+  .category-summary-row {
+    grid-template-columns: 1fr;
+  }
+}
