@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { api, onDataChanged } from "../../lib/api";
+import { loadSavedAvatar } from "../../utils/avatarStorage";
 import {
   Home,
   User,
@@ -33,7 +34,9 @@ const menuItems = [
 function readStoredUser() {
   try {
     const raw =
-      localStorage.getItem("tigomUser") || sessionStorage.getItem("tigomUser");
+      sessionStorage.getItem("tigomUser") ||
+      localStorage.getItem("tigomUser") ||
+      localStorage.getItem("profile");
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -80,7 +83,11 @@ export default function NavigationBar() {
     currentUser?.name ||
     "Guest";
   const displayEmail = currentUser?.email || "";
-  const avatarUrl = currentUser?.avatar || currentUser?.avatar_url || "";
+  const avatarUrl =
+    currentUser?.avatar ||
+    currentUser?.avatar_url ||
+    loadSavedAvatar(currentUser) ||
+    "";
   const initials = displayName.trim().charAt(0).toUpperCase() || "G";
 
   const handleLogout = () => {
@@ -90,6 +97,8 @@ export default function NavigationBar() {
     localStorage.removeItem("tigom_token");
     sessionStorage.removeItem("tigomUser");
     sessionStorage.removeItem("tigomToken");
+    setCurrentUser(null);
+    setTotalBalance(null);
     navigate("/login");
   };
 

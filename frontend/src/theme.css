@@ -267,16 +267,121 @@ main label.text-gray-500 {
   color: var(--text-ocean-soft) !important;
 }
 
-main .bg-green-700 {
+/* Flat Aqua Green banners (Split Bill per-person box, Savings Goals summary banner, etc.) */
+main [class*="from-"],
+main [class*="bg-gradient-"],
+main [class*="bg-green-600"],
+main [class*="bg-green-700"],
+main [class*="bg-green-800"],
+main [class*="bg-green-900"],
+main [class*="bg-emerald-600"],
+main [class*="bg-emerald-700"],
+main [class*="bg-emerald-800"],
+main [class*="bg-emerald-900"] {
+  background-color: var(--shade-aqua) !important;
+  background-image: none !important;
+  color: var(--text-ocean-strong) !important;
+  border-color: var(--shade-aqua-hover) !important;
+}
+
+main [class*="from-"] h1,
+main [class*="from-"] h2,
+main [class*="from-"] h3,
+main [class*="from-"] h4,
+main [class*="from-"] p,
+main [class*="from-"] span,
+main [class*="from-"] div,
+main [class*="bg-gradient-"] h1,
+main [class*="bg-gradient-"] h2,
+main [class*="bg-gradient-"] h3,
+main [class*="bg-gradient-"] h4,
+main [class*="bg-gradient-"] p,
+main [class*="bg-gradient-"] span,
+main [class*="bg-gradient-"] div,
+main [class*="bg-green-800"] h1,
+main [class*="bg-green-800"] h2,
+main [class*="bg-green-800"] h3,
+main [class*="bg-green-800"] h4,
+main [class*="bg-green-800"] p,
+main [class*="bg-green-800"] span,
+main [class*="bg-green-800"] div,
+main [class*="bg-green-900"] h1,
+main [class*="bg-green-900"] h2,
+main [class*="bg-green-900"] h3,
+main [class*="bg-green-900"] h4,
+main [class*="bg-green-900"] p,
+main [class*="bg-green-900"] span,
+main [class*="bg-green-900"] div,
+main [class*="bg-emerald-700"] h1,
+main [class*="bg-emerald-700"] h2,
+main [class*="bg-emerald-700"] h3,
+main [class*="bg-emerald-700"] h4,
+main [class*="bg-emerald-700"] p,
+main [class*="bg-emerald-700"] span,
+main [class*="bg-emerald-700"] div,
+main [class*="bg-emerald-800"] h1,
+main [class*="bg-emerald-800"] h2,
+main [class*="bg-emerald-800"] h3,
+main [class*="bg-emerald-800"] h4,
+main [class*="bg-emerald-800"] p,
+main [class*="bg-emerald-800"] span,
+main [class*="bg-emerald-800"] div,
+main [class*="bg-emerald-900"] h1,
+main [class*="bg-emerald-900"] h2,
+main [class*="bg-emerald-900"] h3,
+main [class*="bg-emerald-900"] h4,
+main [class*="bg-emerald-900"] p,
+main [class*="bg-emerald-900"] span,
+main [class*="bg-emerald-900"] div {
+  color: var(--text-ocean-strong) !important;
+}
+
+main [class*="from-"] [class*="bg-white/"],
+main [class*="from-"] [class*="bg-green-"],
+main [class*="from-"] [class*="bg-emerald-"],
+main [class*="bg-gradient-"] [class*="bg-white/"],
+main [class*="bg-gradient-"] [class*="bg-green-"],
+main [class*="bg-gradient-"] [class*="bg-emerald-"],
+main [class*="bg-green-800"] [class*="bg-white/"],
+main [class*="bg-green-800"] [class*="bg-green-"],
+main [class*="bg-green-900"] [class*="bg-white/"],
+main [class*="bg-green-900"] [class*="bg-green-"] {
+  background-color: var(--bg-ice-card) !important;
+  background-image: none !important;
+  color: var(--text-ocean-strong) !important;
+  border-color: var(--shade-aqua-hover) !important;
+}
+
+/* Primary action buttons (+ New goal, Save changes, Save account, Save budget, Save notifications, Update password) */
+main .bg-green-700,
+main button[class*="bg-green-"],
+main a[class*="bg-green-"],
+main button[class*="bg-emerald-"],
+main a[class*="bg-emerald-"],
+main button[class*="btn-primary"],
+main button[class*="btn-save"],
+main button[class*="save-btn"],
+main button[class*="primary-btn"],
+main button[class*="accent-btn"] {
   background-color: var(--shade-aqua) !important;
   background-image: none !important;
   color: var(--text-ocean-strong) !important;
   font-weight: 700 !important;
+  border-color: var(--shade-aqua-hover) !important;
   box-shadow: var(--shadow-sm);
   transition: transform 0.16s var(--ease), background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-main .bg-green-700:hover {
+main .bg-green-700:hover,
+main button[class*="bg-green-"]:hover,
+main a[class*="bg-green-"]:hover,
+main button[class*="bg-emerald-"]:hover,
+main a[class*="bg-emerald-"]:hover,
+main button[class*="btn-primary"]:hover,
+main button[class*="btn-save"]:hover,
+main button[class*="save-btn"]:hover,
+main button[class*="primary-btn"]:hover,
+main button[class*="accent-btn"]:hover {
   background-color: var(--shade-aqua-hover) !important;
   color: var(--text-ocean-strong) !important;
   transform: translateY(-1px);
@@ -291,17 +396,29 @@ main .bg-green-700::after {
   display: none;
 }
 
-main button.border:not(.bg-green-700) {
+main button.border:not(.bg-green-700):not([class*="bg-green-"]):not([class*="bg-emerald-"]):not([class*="btn-primary"]):not([class*="btn-save"]):not([class*="save-btn"]) {
   background-color: var(--bg-ice-card) !important;
   color: var(--text-ocean) !important;
   border-color: var(--line) !important;
   font-weight: 600;
 }
 
-main button.border:not(.bg-green-700):hover {
+main button.border:not(.bg-green-700):not([class*="bg-green-"]):not([class*="bg-emerald-"]):not([class*="btn-primary"]):not([class*="btn-save"]):not([class*="save-btn"]):hover {
   background-color: var(--shade-aqua-tint) !important;
   border-color: var(--shade-aqua) !important;
   color: var(--text-ocean-strong) !important;
+}
+
+/* Active toggle switches in Settings & Notifications */
+main input[type="checkbox"]:checked,
+main input[type="checkbox"]:checked::before,
+main input[type="checkbox"]:checked + span,
+main input[type="checkbox"]:checked + label,
+main button[role="switch"][aria-checked="true"],
+main [role="switch"][aria-checked="true"] {
+  background-color: var(--shade-aqua) !important;
+  background-image: none !important;
+  border-color: var(--shade-aqua-hover) !important;
 }
 
 .bg-green-50 {
@@ -1052,6 +1169,149 @@ main .space-y-4.text-gray-800 > div {
   .budget-summary-card, .category-count-card { padding: 18px; }
   .category-card { padding: 16px; }
   .budget-card-top h2, .category-count-card h2 { font-size: 24px; }
+}
+
+/* =========================================================
+   SIGN UP, LOG IN & FORGOT PASSWORD (AQUA GREEN LEFT PANEL)
+   ========================================================= */
+.min-h-screen.flex > div:first-child {
+  background-color: var(--shade-aqua) !important;
+  background-image: none !important;
+  color: var(--text-ocean-strong) !important;
+}
+
+.min-h-screen.flex > div:first-child .rounded-full.bg-green-800 {
+  background-color: var(--shade-aqua-hover) !important;
+  opacity: 0.6 !important;
+}
+
+.min-h-screen.flex > div:first-child h1,
+.min-h-screen.flex > div:first-child h2,
+.min-h-screen.flex > div:first-child h3,
+.min-h-screen.flex > div:first-child p,
+.min-h-screen.flex > div:first-child span {
+  color: var(--text-ocean-strong) !important;
+}
+
+.min-h-screen.flex > div:first-child > div:last-child p {
+  color: var(--text-ocean) !important;
+  font-weight: 600;
+}
+
+.min-h-screen.flex > div:first-child .rounded-full.bg-green-500,
+.min-h-screen.flex > div:first-child .rounded-full.bg-white {
+  background-color: var(--bg-ice-card) !important;
+  color: var(--text-ocean-strong) !important;
+  border-color: var(--text-ocean-strong) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+.min-h-screen.flex > div:first-child .rounded-full.border-white {
+  border-color: var(--text-ocean) !important;
+  color: var(--text-ocean-strong) !important;
+  background-color: rgba(245, 250, 255, 0.45) !important;
+}
+
+.min-h-screen.flex > div:last-child {
+  background-color: var(--bg-ice) !important;
+  color: var(--text-ocean) !important;
+}
+
+.min-h-screen.flex > div:last-child p.text-green-700 {
+  background-color: var(--shade-aqua-tint) !important;
+  color: var(--text-ocean-strong) !important;
+  font-weight: 700 !important;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.min-h-screen.flex > div:last-child button[type="submit"] {
+  background-color: var(--shade-aqua) !important;
+  background-image: none !important;
+  color: var(--text-ocean-strong) !important;
+  font-weight: 700 !important;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.16s var(--ease), background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.min-h-screen.flex > div:last-child button[type="submit"]:hover {
+  background-color: var(--shade-aqua-hover) !important;
+  color: var(--text-ocean-strong) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.min-h-screen.flex > div:last-child button.border-2.border-green-700 {
+  background-color: var(--bg-ice-card) !important;
+  border-color: var(--text-ocean) !important;
+  color: var(--text-ocean-strong) !important;
+  font-weight: 700;
+}
+
+.min-h-screen.flex > div:last-child button.border-2.border-green-700:hover {
+  background-color: var(--shade-aqua-tint) !important;
+  border-color: var(--shade-aqua) !important;
+  color: var(--text-ocean-strong) !important;
+}
+
+/* =========================================================
+   FORCE AQUA GREEN ON ALL PRIMARY ACTION BUTTONS & TOGGLES
+   ========================================================= */
+main button:not([class*="border-gray"]):not([class*="border-slate"]):not([class*="border-red"]):not([class*="border-[#cce2f0]"]):not([class*="secondary"]):not([class*="ghost"]):not([class*="outline"]):not([class*="cancel"]):not([class*="reset"]):not([class*="logout"]):not([class*="export"]):not([aria-label*="Close"]):not([aria-label*="Zoom"]):not([aria-label*="Remove"]),
+main a[class*="btn"]:not([class*="secondary"]):not([class*="outline"]) {
+  background-color: var(--shade-aqua) !important;
+  background-image: none !important;
+  color: var(--text-ocean-strong) !important;
+  border-color: var(--shade-aqua-hover) !important;
+  font-weight: 700 !important;
+}
+
+main button:not([class*="border-gray"]):not([class*="border-slate"]):not([class*="border-red"]):not([class*="border-[#cce2f0]"]):not([class*="secondary"]):not([class*="ghost"]):not([class*="outline"]):not([class*="cancel"]):not([class*="reset"]):not([class*="logout"]):not([class*="export"]):not([aria-label*="Close"]):not([aria-label*="Zoom"]):not([aria-label*="Remove"]):hover,
+main a[class*="btn"]:not([class*="secondary"]):not([class*="outline"]):hover {
+  background-color: var(--shade-aqua-hover) !important;
+  color: var(--text-ocean-strong) !important;
+  border-color: var(--shade-aqua-hover) !important;
+}
+
+main button[class*="border-gray"],
+main button[class*="border-slate"],
+main button[class*="secondary"],
+main button[class*="ghost"],
+main button[class*="outline"],
+main button[class*="cancel"],
+main button[class*="reset"],
+main button[class*="logout"],
+main button[class*="export"] {
+  background-color: var(--bg-ice-card) !important;
+  background-image: none !important;
+  color: var(--text-ocean) !important;
+  border-color: var(--line) !important;
+  font-weight: 600 !important;
+}
+
+main button[class*="border-gray"]:hover,
+main button[class*="border-slate"]:hover,
+main button[class*="secondary"]:hover,
+main button[class*="ghost"]:hover,
+main button[class*="outline"]:hover,
+main button[class*="cancel"]:hover,
+main button[class*="reset"]:hover,
+main button[class*="export"]:hover {
+  background-color: var(--shade-aqua-tint) !important;
+  color: var(--text-ocean-strong) !important;
+  border-color: var(--shade-aqua) !important;
+}
+
+main input[type="checkbox"]:checked,
+main input[type="checkbox"]:checked::before,
+main input[type="checkbox"]:checked + span,
+main input[type="checkbox"]:checked + label,
+main button[role="switch"][aria-checked="true"],
+main [role="switch"][aria-checked="true"] {
+  background-color: var(--shade-aqua) !important;
+  background-image: none !important;
+  border-color: var(--shade-aqua-hover) !important;
 }
 
 /* ---------- Scrollbars & Motion ---------- */

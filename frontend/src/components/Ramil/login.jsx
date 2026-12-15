@@ -1,24 +1,43 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Wallet } from "lucide-react";
+import { loadSavedAvatar, saveAvatarForUser } from "../../utils/avatarStorage";
 
 const API_URL = "http://localhost:3001";
 
-function TigomBrand({ lightText = false }) {
+function TigomLogoMark() {
   return (
-    <div className="inline-flex items-center gap-3 select-none">
-      <span
-        style={{ backgroundColor: "#2fd3a0", color: "#0d2e4f" }}
-        className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-xs"
+    <div
+      aria-hidden="true"
+      className="w-12 h-12 rounded-2xl bg-[#2fd3a0] flex items-center justify-center shadow-sm shrink-0"
+    >
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
       >
-        <Wallet size={22} strokeWidth={2.25} />
-      </span>
-      <span
-        style={{ color: lightText ? "#f5faff" : "#0d2e4f" }}
-        className="text-3xl font-extrabold tracking-tight leading-none"
-      >
-        TIGOM
-      </span>
+        <path
+          d="M4.5 7.5C4.5 6.39543 5.39543 5.5 6.5 5.5H17.5C18.6046 5.5 19.5 6.39543 19.5 7.5V16.5C19.5 17.6046 18.6046 18.5 17.5 18.5H6.5C5.39543 18.5 4.5 17.6046 4.5 16.5V7.5Z"
+          stroke="#0d2e4f"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M4.5 8.5H19.5"
+          stroke="#0d2e4f"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M15.5 11.5H19.5V14.5H15.5C14.6716 14.5 14 13.8284 14 13C14 12.1716 14.6716 11.5 15.5 11.5Z"
+          fill="#2fd3a0"
+          stroke="#0d2e4f"
+          strokeWidth="2.1"
+          strokeLinejoin="round"
+        />
+        <circle cx="16.2" cy="13" r="0.9" fill="#0d2e4f" />
+      </svg>
     </div>
   );
 }
@@ -77,16 +96,35 @@ export default function Login() {
         return;
       }
 
-      const loggedInUser = data.user || data;
-      const storage = formData.remember ? localStorage : sessionStorage;
+      const rawUser = data.user || data;
+      const savedAvatar =
+        rawUser?.avatar || rawUser?.avatar_url || loadSavedAvatar(rawUser) || "";
+      const loggedInUser = {
+        ...rawUser,
+        avatar: savedAvatar,
+        avatar_url: savedAvatar,
+      };
 
+      if (savedAvatar) {
+        saveAvatarForUser(loggedInUser, savedAvatar);
+      }
+
+      const storage = formData.remember ? localStorage : sessionStorage;
       localStorage.setItem("isLoggedIn", "true");
-      localStorage.setItem("tigomUser", JSON.stringify(loggedInUser));
       storage.setItem("tigomUser", JSON.stringify(loggedInUser));
+      if (formData.remember) {
+        sessionStorage.removeItem("tigomUser");
+      } else {
+        localStorage.removeItem("tigomUser");
+      }
 
       if (data.token) {
-        localStorage.setItem("tigomToken", data.token);
         storage.setItem("tigomToken", data.token);
+        if (formData.remember) {
+          localStorage.setItem("tigomToken", data.token);
+        } else {
+          localStorage.removeItem("tigomToken");
+        }
       }
 
       navigate("/profile");
@@ -97,46 +135,29 @@ export default function Login() {
     }
   };
 
-  const inputStyle = {
-    backgroundColor: "#f5faff",
-    borderColor: "#cce2f0",
-    color: "#0d2e4f",
-  };
-
   return (
-    <div
-      style={{ backgroundColor: "#eaf4fa", color: "#16487a" }}
-      className="min-h-screen flex flex-col lg:flex-row"
-    >
+    <div className="min-h-screen flex bg-[#eaf4fa]">
       {/* LEFT SECTION */}
-      <div
-        style={{ backgroundColor: "#0d2e4f", color: "#f5faff" }}
-        className="tigom-dark-panel w-full lg:w-1/2 relative overflow-hidden p-10 lg:p-16 flex flex-col justify-between"
-      >
+      <div className="tigom-dark-panel w-1/2 bg-[#0d2e4f] relative overflow-hidden text-[#f5faff] p-16 flex flex-col justify-between">
         {/* Circle Background */}
-        <div
-          style={{ backgroundColor: "#16487a" }}
-          className="absolute -top-28 -right-28 w-[500px] h-[500px] rounded-full opacity-55"
-        ></div>
+        <div className="absolute -top-28 -right-28 w-[500px] h-[500px] rounded-full bg-[#16487a] opacity-55"></div>
 
         <div className="relative z-10">
           {/* Logo */}
-          <div className="mb-14 lg:mb-20">
-            <TigomBrand lightText />
+          <div className="flex items-center gap-4 mb-20">
+            <TigomLogoMark />
+
+            <h1 className="text-4xl font-bold text-[#f5faff]">
+              TIGOM
+            </h1>
           </div>
 
           {/* Heading */}
-          <h2
-            style={{ color: "#f5faff" }}
-            className="text-4xl lg:text-6xl font-bold leading-tight max-w-xl"
-          >
+          <h2 className="text-6xl font-bold leading-tight max-w-xl text-[#f5faff]">
             Know where your allowance goes.
           </h2>
 
-          <p
-            style={{ color: "#eaf4fa" }}
-            className="mt-6 lg:mt-8 text-lg lg:text-xl leading-relaxed max-w-lg opacity-90"
-          >
+          <p className="mt-8 text-xl text-[#eaf4fa]/90 leading-relaxed max-w-lg">
             A simple tracker for allowance, expenses,
             debt, and savings. Perfect for students
             who want to avoid running out of money
@@ -144,42 +165,33 @@ export default function Login() {
           </p>
 
           {/* Steps */}
-          <div className="mt-10 lg:mt-16 space-y-5">
+          <div className="mt-16 space-y-6">
             <div className="flex items-center gap-4">
-              <div
-                style={{ backgroundColor: "#2fd3a0", color: "#0d2e4f" }}
-                className="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0"
-              >
+              <div className="w-10 h-10 rounded-full bg-[#2fd3a0] text-[#0d2e4f] flex items-center justify-center font-bold">
                 ✓
               </div>
 
-              <span style={{ color: "#f5faff" }} className="font-semibold text-lg lg:text-xl">
+              <span className="font-semibold text-xl text-[#f5faff]">
                 Create Account
               </span>
             </div>
 
             <div className="flex items-center gap-4">
-              <div
-                style={{ backgroundColor: "#f5faff", color: "#0d2e4f" }}
-                className="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0"
-              >
+              <div className="w-10 h-10 rounded-full bg-[#f5faff] text-[#0d2e4f] flex items-center justify-center font-bold">
                 2
               </div>
 
-              <span style={{ color: "#f5faff" }} className="text-lg lg:text-xl font-bold">
+              <span className="text-xl font-bold text-[#f5faff]">
                 Log In
               </span>
             </div>
 
             <div className="flex items-center gap-4 opacity-75">
-              <div
-                style={{ borderColor: "#f5faff", color: "#f5faff" }}
-                className="w-10 h-10 rounded-full border flex items-center justify-center shrink-0"
-              >
+              <div className="w-10 h-10 rounded-full border border-[#f5faff] text-[#f5faff] flex items-center justify-center">
                 3
               </div>
 
-              <span style={{ color: "#eaf4fa" }} className="text-lg lg:text-xl">
+              <span className="text-xl text-[#eaf4fa]">
                 Set Up Profile
               </span>
             </div>
@@ -187,17 +199,14 @@ export default function Login() {
         </div>
 
         {/* Bottom Image */}
-        <div className="relative z-10 mt-10 lg:mt-0">
+        <div className="relative z-10">
           <img
             src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c"
             alt="Budget"
-            className="w-full h-[240px] lg:h-[280px] object-cover rounded-3xl"
+            className="w-full h-[280px] object-cover rounded-3xl"
           />
 
-          <p
-            style={{ color: "#eaf4fa" }}
-            className="mt-4 opacity-90"
-          >
+          <p className="mt-4 text-[#eaf4fa]/90">
             Safe on your device. Export or remove your
             data anytime.
           </p>
@@ -205,62 +214,34 @@ export default function Login() {
       </div>
 
       {/* RIGHT SECTION */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-10">
+      <div className="w-1/2 flex items-center justify-center p-8">
         <form
           onSubmit={handleSubmit}
-          style={{
-            backgroundColor: "#f5faff",
-            borderColor: "#cce2f0",
-          }}
-          className="w-full max-w-[550px] border rounded-3xl p-7 sm:p-10 shadow-xs"
+          className="w-[550px] bg-[#f5faff] border border-[#cce2f0] rounded-3xl p-10 shadow-xs"
         >
-          <div className="mb-6">
-            <TigomBrand />
-          </div>
-
           {/* Step */}
-          <p
-            style={{ color: "#16487a" }}
-            className="uppercase tracking-[4px] font-bold text-xs sm:text-sm"
-          >
+          <p className="uppercase tracking-[4px] text-[#16487a] font-semibold text-sm">
             Step 2 of 3
           </p>
 
           {/* Title */}
-          <h1
-            style={{ color: "#0d2e4f" }}
-            className="text-4xl sm:text-5xl font-bold mt-3 mb-2"
-          >
+          <h1 className="text-5xl font-bold text-[#0d2e4f] mt-4 mb-3">
             Log In to TIGOM
           </h1>
 
-          <p
-            style={{ color: "#486b8a" }}
-            className="text-base sm:text-lg mb-7"
-          >
+          <p className="text-[#486b8a] text-lg mb-8">
             Welcome back. Your dashboard is ready.
           </p>
 
           {error && (
-            <div
-              role="alert"
-              style={{
-                backgroundColor: "#fef2f2",
-                borderColor: "#fecaca",
-                color: "#b91c1c",
-              }}
-              className="border p-4 rounded-2xl mb-6 font-medium text-sm"
-            >
+            <div className="bg-[#fef2f2] border border-[#fecaca] text-[#b91c1c] p-4 rounded-2xl mb-6 font-medium">
               {error}
             </div>
           )}
 
           {/* Email */}
-          <div className="mb-5">
-            <label
-              style={{ color: "#0d2e4f" }}
-              className="block font-semibold mb-2 text-sm"
-            >
+          <div className="mb-6">
+            <label className="block font-semibold text-[#0d2e4f] mb-2">
               Email
             </label>
 
@@ -271,17 +252,13 @@ export default function Login() {
               value={formData.email}
               onChange={handleChange}
               required
-              style={inputStyle}
-              className="w-full border rounded-2xl p-4 text-sm outline-none focus:ring-2 focus:ring-[#2fd3a0]"
+              className="w-full border border-[#cce2f0] bg-[#f5faff] text-[#0d2e4f] rounded-2xl p-4 outline-none focus:ring-2 focus:ring-[#2fd3a0]"
             />
           </div>
 
           {/* Password */}
           <div className="mb-4">
-            <label
-              style={{ color: "#0d2e4f" }}
-              className="block font-semibold mb-2 text-sm"
-            >
+            <label className="block font-semibold text-[#0d2e4f] mb-2">
               Password
             </label>
 
@@ -293,12 +270,11 @@ export default function Login() {
                     : "password"
                 }
                 name="password"
-                placeholder="********"
+                placeholder="******"
                 value={formData.password}
                 onChange={handleChange}
                 required
-                style={inputStyle}
-                className="w-full border rounded-2xl p-4 pr-12 text-sm outline-none focus:ring-2 focus:ring-[#2fd3a0]"
+                className="w-full border border-[#cce2f0] bg-[#f5faff] text-[#0d2e4f] rounded-2xl p-4 outline-none focus:ring-2 focus:ring-[#2fd3a0]"
               />
 
               <button
@@ -306,8 +282,7 @@ export default function Login() {
                 onClick={() =>
                   setShowPassword(!showPassword)
                 }
-                style={{ color: "#486b8a" }}
-                className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#486b8a]"
               >
                 {showPassword ? "🙈" : "👁️"}
               </button>
@@ -315,11 +290,8 @@ export default function Login() {
           </div>
 
           {/* Remember Me */}
-          <div className="flex justify-between items-center mb-7 text-sm">
-            <label
-              style={{ color: "#16487a" }}
-              className="flex items-center gap-2 cursor-pointer"
-            >
+          <div className="flex justify-between items-center mb-8">
+            <label className="flex items-center gap-2 text-[#16487a]">
               <input
                 type="checkbox"
                 name="remember"
@@ -333,8 +305,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => navigate("/forgot-password")}
-              style={{ color: "#0d2e4f" }}
-              className="font-semibold hover:underline cursor-pointer"
+              className="font-semibold text-[#0d2e4f] hover:underline"
             >
               Forgot Password?
             </button>
@@ -344,40 +315,42 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            style={{ backgroundColor: "#2fd3a0", color: "#0d2e4f" }}
-            className="w-full disabled:opacity-60 py-4 rounded-2xl text-lg sm:text-xl font-bold transition cursor-pointer"
+            className="w-full bg-[#2fd3a0] hover:bg-[#24c090] disabled:opacity-60 text-[#0d2e4f] py-4 rounded-2xl text-xl font-bold transition"
           >
             {loading ? "Logging In..." : "Log In →"}
           </button>
 
           {/* SIGN UP SECTION */}
-          <div className="text-center mt-7">
-            <p
-              style={{ color: "#486b8a" }}
-              className="mb-3 text-sm"
-            >
+          <div className="text-center mt-8">
+            <p className="text-[#486b8a] mb-4">
               Don't have an account yet?
             </p>
 
             <button
               type="button"
               onClick={() => navigate("/signup")}
-              style={{
-                backgroundColor: "#e1eff8",
-                borderColor: "#16487a",
-                color: "#0d2e4f",
-              }}
-              className="w-full border-2 font-semibold py-3.5 rounded-2xl hover:bg-[#d6f7ec] transition cursor-pointer"
+              className="w-full bg-[#e1eff8] border-2 border-[#16487a] text-[#0d2e4f] font-semibold py-4 rounded-2xl hover:bg-[#d6f7ec] transition"
             >
               Create Account
             </button>
           </div>
 
+          {/* Already Account */}
+          <div className="text-center mt-6">
+            <p className="text-[#486b8a]">
+              Already registered?
+              <button
+                type="button"
+                onClick={() => navigate("/login")}
+                className="ml-2 text-[#0d2e4f] font-semibold hover:underline"
+              >
+                Log In
+              </button>
+            </p>
+          </div>
+
           {/* Footer */}
-          <p
-            style={{ color: "#486b8a" }}
-            className="text-center text-xs sm:text-sm mt-8 leading-relaxed"
-          >
+          <p className="text-center text-sm text-[#486b8a] mt-10 leading-relaxed">
             Connected to TIGOM backend API. Your account
             and financial data are stored in SQLite.
           </p>

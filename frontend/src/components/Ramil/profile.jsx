@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Camera, Trash2, ZoomIn, ZoomOut, RotateCw, Check, X } from "lucide-react";
 import { api, notifyDataChanged, onDataChanged } from "../../lib/api";
+import { loadSavedAvatar, saveAvatarForUser } from "../../utils/avatarStorage";
 
 const API_BASE = "http://localhost:3001";
 const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB raw file cap before cropping
@@ -11,13 +12,20 @@ const CROP_VIEWPORT_SIZE = 260; // px interactive crop box
 function getStoredUser() {
   try {
     const raw =
-      localStorage.getItem("tigomUser") ||
       sessionStorage.getItem("tigomUser") ||
+      localStorage.getItem("tigomUser") ||
       localStorage.getItem("profile");
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
+}
+
+function resolveUserAvatar(userObj) {
+  if (!userObj) return "";
+  const backendOrObjAvatar = userObj.avatar || userObj.avatar_url || "";
+  if (backendOrObjAvatar) return backendOrObjAvatar;
+  return loadSavedAvatar(userObj);
 }
 
 function readImageElement(file) {
@@ -134,7 +142,7 @@ export default function ProfileInformation({ onOpenNotifications }) {
       email: saved?.email || "",
       school: saved?.school || "",
       joined: saved?.joined || saved?.created_at || "",
-      avatar: saved?.avatar || saved?.avatar_url || "",
+      avatar: resolveUserAvatar(saved),
     };
   });
 
@@ -161,6 +169,8 @@ export default function ProfileInformation({ onOpenNotifications }) {
     if (!saved) return;
 
     const userId = saved.id || saved.user_id;
+    const localAvatar = resolveUserAvatar(saved);
+
     setProfile((prev) => ({
       ...prev,
       id: userId || prev.id,
@@ -168,7 +178,7 @@ export default function ProfileInformation({ onOpenNotifications }) {
       email: saved.email || prev.email,
       school: saved.school || prev.school,
       joined: saved.joined || saved.created_at || prev.joined,
-      avatar: saved.avatar || saved.avatar_url || prev.avatar,
+      avatar: localAvatar || prev.avatar,
     }));
 
     if (!userId) return;
@@ -179,6 +189,15 @@ export default function ProfileInformation({ onOpenNotifications }) {
         const user = data?.user || data;
         if (!user) return;
 
+        const mergedUser = { ...saved, ...user };
+        const serverAvatar = user.avatar || user.avatar_url || "";
+        const perAccountAvatar = loadSavedAvatar(mergedUser);
+        const finalAvatar = serverAvatar || perAccountAvatar || localAvatar || "";
+
+        if (finalAvatar) {
+          saveAvatarForUser(mergedUser, finalAvatar);
+        }
+
         setProfile((prev) => ({
           ...prev,
           id: user.id || user.user_id || prev.id,
@@ -186,11 +205,11 @@ export default function ProfileInformation({ onOpenNotifications }) {
           email: user.email || prev.email,
           school: user.school || prev.school,
           joined: user.joined || user.created_at || prev.joined,
-          avatar: user.avatar || user.avatar_url || prev.avatar,
+          avatar: finalAvatar,
         }));
       })
       .catch(() => {
-        // Keep stored/local state if backend profile endpoint is offline
+        // Keep per-account stored avatar if backend profile endpoint is offline
       });
   }, []);
 
@@ -202,7 +221,6 @@ export default function ProfileInformation({ onOpenNotifications }) {
       const data = await api(`/api/profile/${userIdForStats}`);
       setStats(data.stats);
       const settings = await api(`/api/settings/${userIdForStats}`);
-      // School is kept in Settings (same value the Settings page edits)
       setProfile((prev) => ({
         ...prev,
         school: settings.school || prev.school,
@@ -236,8 +254,18 @@ export default function ProfileInformation({ onOpenNotifications }) {
       avatar: updated.avatar || "",
       avatar_url: updated.avatar || "",
     };
-    localStorage.setItem("tigomUser", JSON.stringify(merged));
-    localStorage.setItem("profile", JSON.stringify(merged));
+
+    saveAvatarForUser(merged, updated.avatar || "");
+
+    try {
+      localStorage.setItem("tigomUser", JSON.stringify(merged));
+      localStorage.setItem("profile", JSON.stringify(merged));
+      if (sessionStorage.getItem("tigomUser")) {
+        sessionStorage.setItem("tigomUser", JSON.stringify(merged));
+      }
+    } catch {
+      // Ignore storage errors if already saved per-account
+    }
   };
 
   const handleAvatarFileSelect = async (e) => {
@@ -370,7 +398,7 @@ export default function ProfileInformation({ onOpenNotifications }) {
     });
   };
 
-  const handleApplyCrop = () => {
+  const handleApplyCrop = async () => {
     if (!cropModal.image) return;
 
     try {
@@ -384,24 +412,26 @@ export default function ProfileInformation({ onOpenNotifications }) {
       const nextProfile = { ...profile, avatar: croppedDataUrl };
       setProfile(nextProfile);
       persistLocalUser(nextProfile);
-      notifyDataChanged();
 
       if (profile.id) {
-        api(`/api/profile/${profile.id}`, {
-          method: "PUT",
-          body: {
-            full_name: profile.name,
-            email: profile.email,
-            currency: getStoredUser()?.currency || "PHP",
-            avatar: croppedDataUrl,
-          },
-        }).catch(() => {
-          // Photo stays saved locally even if backend doesn't store avatar yet
-        });
+        try {
+          await api(`/api/profile/${profile.id}`, {
+            method: "PUT",
+            body: {
+              full_name: profile.name,
+              email: profile.email,
+              currency: getStoredUser()?.currency || "PHP",
+              avatar: croppedDataUrl,
+            },
+          });
+        } catch {
+          // Photo stays saved per-account locally if backend doesn't store avatar yet
+        }
       }
 
+      notifyDataChanged();
       handleCancelCrop();
-      setStatusMessage("Profile photo updated.");
+      setStatusMessage("Profile photo saved for your account.");
     } catch (err) {
       setErrorMessage(err.message || "Could not crop image.");
     }
@@ -414,20 +444,24 @@ export default function ProfileInformation({ onOpenNotifications }) {
     const nextProfile = { ...profile, avatar: "" };
     setProfile(nextProfile);
     persistLocalUser(nextProfile);
-    notifyDataChanged();
 
     if (profile.id) {
-      api(`/api/profile/${profile.id}`, {
-        method: "PUT",
-        body: {
-          full_name: profile.name,
-          email: profile.email,
-          currency: getStoredUser()?.currency || "PHP",
-          avatar: "",
-        },
-      }).catch(() => {});
+      try {
+        await api(`/api/profile/${profile.id}`, {
+          method: "PUT",
+          body: {
+            full_name: profile.name,
+            email: profile.email,
+            currency: getStoredUser()?.currency || "PHP",
+            avatar: "",
+          },
+        });
+      } catch {
+        // Ignore backend error if offline
+      }
     }
 
+    notifyDataChanged();
     setStatusMessage("Profile photo removed.");
   };
 
@@ -443,10 +477,8 @@ export default function ProfileInformation({ onOpenNotifications }) {
         full_name: profile.name,
         email: profile.email,
         currency: getStoredUser()?.currency || "PHP",
+        avatar: profile.avatar || "",
       };
-      if (profile.avatar) {
-        payload.avatar = profile.avatar;
-      }
 
       const { user: updatedUser } = await api(`/api/profile/${profile.id}`, {
         method: "PUT",
@@ -459,9 +491,9 @@ export default function ProfileInformation({ onOpenNotifications }) {
 
       const nextProfile = {
         ...profile,
-        name: updatedUser.full_name || profile.name,
-        email: updatedUser.email || profile.email,
-        avatar: updatedUser.avatar || updatedUser.avatar_url || profile.avatar,
+        name: updatedUser?.full_name || profile.name,
+        email: updatedUser?.email || profile.email,
+        avatar: updatedUser?.avatar || updatedUser?.avatar_url || profile.avatar,
       };
       setProfile(nextProfile);
       persistLocalUser(nextProfile);
@@ -483,7 +515,7 @@ export default function ProfileInformation({ onOpenNotifications }) {
         name: saved.full_name || saved.fullname || saved.name || prev.name,
         email: saved.email || prev.email,
         school: saved.school || prev.school,
-        avatar: saved.avatar || saved.avatar_url || prev.avatar,
+        avatar: resolveUserAvatar(saved) || prev.avatar,
       }));
     }
     setErrorMessage("");
@@ -817,7 +849,6 @@ export default function ProfileInformation({ onOpenNotifications }) {
               </button>
             </div>
 
-            {/* Interactive Square Crop Box */}
             <div className="flex justify-center my-4">
               <div
                 onPointerDown={handlePointerDown}
@@ -841,7 +872,6 @@ export default function ProfileInformation({ onOpenNotifications }) {
                     draggable={false}
                   />
                 )}
-                {/* Rule-of-thirds / framing guide lines */}
                 <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 border border-white/20">
                   <div className="border-r border-b border-white/15" />
                   <div className="border-r border-b border-white/15" />
@@ -856,7 +886,6 @@ export default function ProfileInformation({ onOpenNotifications }) {
               </div>
             </div>
 
-            {/* Zoom & Rotate Controls */}
             <div className="space-y-4 mt-4">
               <div className="flex items-center gap-3">
                 <button
