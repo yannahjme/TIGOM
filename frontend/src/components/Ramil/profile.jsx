@@ -586,28 +586,30 @@ export default function ProfileInformation({ onOpenNotifications }) {
                   className="hidden"
                 />
 
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-300 bg-white text-xs font-semibold text-gray-800 hover:bg-green-50 hover:border-green-600 hover:text-green-800 transition cursor-pointer"
-                  >
-                    <Camera size={13} />
-                    {profile.avatar ? "Change Photo" : "Upload Photo"}
-                  </button>
-
-                  {profile.avatar && (
+                {editing && (
+                  <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={handleRemoveAvatar}
-                      title="Remove photo"
-                      aria-label="Remove profile photo"
-                      className="inline-flex items-center justify-center p-1.5 rounded-xl border border-gray-200 bg-white text-gray-500 hover:bg-red-50 hover:border-red-300 hover:text-red-600 transition cursor-pointer"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-300 bg-white text-xs font-semibold text-gray-800 hover:bg-green-50 hover:border-green-600 hover:text-green-800 transition cursor-pointer"
                     >
-                      <Trash2 size={13} />
+                      <Camera size={13} />
+                      {profile.avatar ? "Change Photo" : "Upload Photo"}
                     </button>
-                  )}
-                </div>
+
+                    {profile.avatar && (
+                      <button
+                        type="button"
+                        onClick={handleRemoveAvatar}
+                        title="Remove photo"
+                        aria-label="Remove profile photo"
+                        className="inline-flex items-center justify-center p-1.5 rounded-xl border border-gray-200 bg-white text-gray-500 hover:bg-red-50 hover:border-red-300 hover:text-red-600 transition cursor-pointer"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="space-y-1.5">
