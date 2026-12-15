@@ -10,6 +10,7 @@ import {
   getSavingsProgress,
   getSpent,
   getTotalBalance,
+  isInPeriod,
 } from "../../components/Pauline/dashboardCalc";
 // connected from Cj's NotificationCenter.jsx so Dashboard matches /notifications
 import { buildNotifications } from "../Cj/NotificationCenter";
@@ -50,7 +51,7 @@ export default function Dashboard({ data: preview }) {
         if (cancelled) return;
         const merged = { ...EMPTY, ...next };
         setData(merged);
-        setNotifications(buildNotifications(merged, wishlist).slice(0, 4));
+        setNotifications(buildNotifications(merged, wishlist).slice(0, 3));
         setError("");
       } catch (err) {
         if (!cancelled) setError(err.message);
@@ -78,10 +79,17 @@ export default function Dashboard({ data: preview }) {
   const budgetProgress = getBudgetProgress(transactions, budget);
   const savingsProgress = getSavingsProgress(savings);
 
+  const periodExpenses = transactions.filter(
+    (t) =>
+      t.type === "expense" &&
+      t.category !== "Savings" &&
+      isInPeriod(t.date, period)
+  );
+
   const recentExpenses = transactions
     .filter((t) => t.type === "expense" && t.category !== "Savings")
     .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
-    .slice(0, 5);
+    .slice(0, 4);
 
   const displayName = user?.full_name || user?.fullname || user?.name || "";
 
@@ -93,7 +101,7 @@ export default function Dashboard({ data: preview }) {
           <h1>Dashboard</h1>
           <p className="dashboard-subtitle">
             {displayName
-              ? `Welcome back, ${displayName}. Here's your spending and budget overview.`
+              ? `Welcome back, ${displayName.endsWith(".") ? displayName : `${displayName}.`} Here's your spending and budget overview.`
               : "Track your balance, spending, budget, and notifications at a glance."}
           </p>
         </header>
@@ -116,22 +124,23 @@ export default function Dashboard({ data: preview }) {
         {loading ? (
           <p className="muted">Loading dashboard...</p>
         ) : (
-          <div className="dashboard-layout">
-            <div className="dashboard-primary">
+          <div className="dashboard-rows">
+            <div className="dashboard-top-row">
               <BalanceOverview total={totalBalance} accounts={accounts} />
+              <SpendingSummary
+                spent={spent}
+                period={period}
+                expenses={periodExpenses}
+                onPeriodChange={setPeriod}
+              />
+            </div>
+
+            <div className="dashboard-bottom-row">
               <BudgetSavings
                 budget={budget}
                 budgetProgress={budgetProgress}
                 savings={savings}
                 savingsProgress={savingsProgress}
-              />
-            </div>
-
-            <div className="dashboard-secondary">
-              <SpendingSummary
-                spent={spent}
-                period={period}
-                onPeriodChange={setPeriod}
               />
               <FinancialAlerts notifications={notifications} />
               <RecentExpenses expenses={recentExpenses} />

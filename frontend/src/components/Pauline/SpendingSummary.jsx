@@ -7,9 +7,25 @@ const PERIODS = [
   { value: "monthly", label: "Month" },
 ];
 
-export default function SpendingSummary({ spent, period, onPeriodChange }) {
+function getTopCategory(expenses) {
+  const totals = {};
+  expenses.forEach((e) => {
+    const key = e.category || "Other";
+    totals[key] = (totals[key] || 0) + Number(e.amount || 0);
+  });
+  return Object.entries(totals).sort((a, b) => b[1] - a[1])[0] || null;
+}
+
+export default function SpendingSummary({
+  spent,
+  period,
+  expenses = [],
+  onPeriodChange,
+}) {
   const current = PERIODS.find((p) => p.value === period) || PERIODS[0];
   const label = current.label.toLowerCase();
+  const count = expenses.length;
+  const top = getTopCategory(expenses);
 
   return (
     <section className="card" aria-labelledby="spending-heading">
@@ -40,6 +56,24 @@ export default function SpendingSummary({ spent, period, onPeriodChange }) {
           </p>
           {/* connected from App.js /analytics (Von's analytics.jsx) */}
           <Link to="/analytics" className="link">Analytics</Link>
+        </div>
+
+        <div className="spending-stats">
+          <div className="spending-stat">
+            <span className="spending-stat-label">Top category</span>
+            <strong className="spending-stat-value">{top ? top[0] : "—"}</strong>
+            <span className="spending-stat-sub">
+              {top ? formatPeso(top[1]) : "No expenses"}
+            </span>
+          </div>
+
+          <div className="spending-stat">
+            <span className="spending-stat-label">Entries</span>
+            <strong className="spending-stat-value">{count}</strong>
+            <span className="spending-stat-sub">
+              {count > 0 ? `${formatPeso(spent / count)} avg` : `This ${label}`}
+            </span>
+          </div>
         </div>
 
         {/* connected from App.js /add-expense (Ramil's addexpense.jsx) */}
