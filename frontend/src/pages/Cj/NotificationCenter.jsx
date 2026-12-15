@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import "./NotificationCenter.css";
 import { api, getUserId, onDataChanged } from "../../lib/api";
 import {
   getBudgetProgress,

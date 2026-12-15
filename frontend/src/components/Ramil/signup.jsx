@@ -1,7 +1,27 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Wallet } from "lucide-react";
 
 const API_URL = "http://localhost:3001";
+
+function TigomBrand({ lightText = false }) {
+  return (
+    <div className="inline-flex items-center gap-3 select-none">
+      <span
+        style={{ backgroundColor: "#2fd3a0", color: "#0d2e4f" }}
+        className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-xs"
+      >
+        <Wallet size={22} strokeWidth={2.25} />
+      </span>
+      <span
+        style={{ color: lightText ? "#f5faff" : "#0d2e4f" }}
+        className="text-3xl font-extrabold tracking-tight leading-none"
+      >
+        TIGOM
+      </span>
+    </div>
+  );
+}
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -79,64 +99,88 @@ export default function Signup() {
     }
   };
 
+  const inputStyle = {
+    backgroundColor: "#f5faff",
+    borderColor: "#cce2f0",
+    color: "#0d2e4f",
+  };
+
   return (
-    <div className="min-h-screen flex bg-[#F8F8F5]">
+    <div
+      style={{ backgroundColor: "#eaf4fa", color: "#16487a" }}
+      className="min-h-screen flex flex-col lg:flex-row"
+    >
       {/* LEFT SECTION */}
-      <div className="w-1/2 bg-[#006241] relative overflow-hidden text-white p-16 flex flex-col justify-between">
+      <div
+        style={{ backgroundColor: "#0d2e4f", color: "#f5faff" }}
+        className="tigom-dark-panel w-full lg:w-1/2 relative overflow-hidden p-10 lg:p-16 flex flex-col justify-between"
+      >
         {/* Circle Background */}
-        <div className="absolute -top-28 -right-28 w-[500px] h-[500px] rounded-full bg-green-800 opacity-40"></div>
+        <div
+          style={{ backgroundColor: "#16487a" }}
+          className="absolute -top-28 -right-28 w-[500px] h-[500px] rounded-full opacity-55"
+        ></div>
 
         <div className="relative z-10">
           {/* Logo */}
-          <div className="flex items-center gap-4 mb-20">
-            <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-xl">
-              💰
-            </div>
-
-            <h1 className="text-4xl font-bold">
-              TIGOM
-            </h1>
+          <div className="mb-14 lg:mb-20">
+            <TigomBrand lightText />
           </div>
 
           {/* Heading */}
-          <h2 className="text-6xl font-bold leading-tight max-w-xl">
+          <h2
+            style={{ color: "#f5faff" }}
+            className="text-4xl lg:text-6xl font-bold leading-tight max-w-xl"
+          >
             Start tracking your allowance today.
           </h2>
 
-          <p className="mt-8 text-xl text-green-100 leading-relaxed max-w-lg">
+          <p
+            style={{ color: "#eaf4fa" }}
+            className="mt-6 lg:mt-8 text-lg lg:text-xl leading-relaxed max-w-lg opacity-90"
+          >
             Create an account and begin managing
             your allowance, expenses, debt,
             and savings goals.
           </p>
 
           {/* Steps */}
-          <div className="mt-16 space-y-6">
+          <div className="mt-10 lg:mt-16 space-y-5">
             <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-white text-[#006241] font-bold flex items-center justify-center">
+              <div
+                style={{ backgroundColor: "#f5faff", color: "#0d2e4f" }}
+                className="w-10 h-10 rounded-full font-bold flex items-center justify-center shrink-0"
+              >
                 1
               </div>
 
-              <span className="font-bold text-xl">
+              <span style={{ color: "#f5faff" }} className="font-bold text-lg lg:text-xl">
                 Create Account
               </span>
             </div>
 
-            <div className="flex items-center gap-4 opacity-70">
-              <div className="w-10 h-10 rounded-full border border-white flex items-center justify-center">
+            <div className="flex items-center gap-4 opacity-75">
+              <div
+                style={{ borderColor: "#f5faff", color: "#f5faff" }}
+                className="w-10 h-10 rounded-full border flex items-center justify-center shrink-0"
+              >
                 2
               </div>
 
-              <span className="text-xl">
+              <span style={{ color: "#eaf4fa" }} className="text-lg lg:text-xl">
                 Log In
               </span>
             </div>
 
-            <div className="flex items-center gap-4 opacity-70">
-              <div className="w-10 h-10 rounded-full border border-white flex items-center justify-center">
+            <div className="flex items-center gap-4 opacity-75">
+              <div
+                style={{ borderColor: "#f5faff", color: "#f5faff" }}
+                className="w-10 h-10 rounded-full border flex items-center justify-center shrink-0"
+              >
                 3
               </div>
 
-              <span className="text-xl">
+              <span style={{ color: "#eaf4fa" }} className="text-lg lg:text-xl">
                 Set Up Profile
               </span>
             </div>
@@ -144,14 +188,17 @@ export default function Signup() {
         </div>
 
         {/* Bottom Image */}
-        <div className="relative z-10">
+        <div className="relative z-10 mt-10 lg:mt-0">
           <img
             src="https://images.unsplash.com/photo-1554224155-6726b3ff858f"
             alt="Budget Planning"
-            className="w-full h-[280px] object-cover rounded-3xl"
+            className="w-full h-[240px] lg:h-[280px] object-cover rounded-3xl"
           />
 
-          <p className="mt-4 text-green-100">
+          <p
+            style={{ color: "#eaf4fa" }}
+            className="mt-4 opacity-90"
+          >
             Secure on your device. Export or remove
             your data whenever you want.
           </p>
@@ -159,23 +206,50 @@ export default function Signup() {
       </div>
 
       {/* RIGHT SECTION */}
-      <div className="w-1/2 flex items-center justify-center">
-        <div className="w-[550px]">
-          <p className="uppercase tracking-[4px] text-green-700 font-semibold text-sm">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-10">
+        <div
+          style={{
+            backgroundColor: "#f5faff",
+            borderColor: "#cce2f0",
+          }}
+          className="w-full max-w-[550px] border rounded-3xl p-7 sm:p-10 shadow-xs"
+        >
+          <div className="mb-6">
+            <TigomBrand />
+          </div>
+
+          <p
+            style={{ color: "#16487a" }}
+            className="uppercase tracking-[4px] font-bold text-xs sm:text-sm"
+          >
             Step 1 of 3
           </p>
 
-          <h1 className="text-5xl font-bold mt-4 mb-3">
+          <h1
+            style={{ color: "#0d2e4f" }}
+            className="text-4xl sm:text-5xl font-bold mt-3 mb-2"
+          >
             Create Account
           </h1>
 
-          <p className="text-gray-500 text-lg mb-8">
+          <p
+            style={{ color: "#486b8a" }}
+            className="text-base sm:text-lg mb-7"
+          >
             Join TIGOM and start your financial
             tracking journey today.
           </p>
 
           {error && (
-            <div className="bg-red-100 text-red-700 p-4 rounded-2xl mb-6 font-medium">
+            <div
+              role="alert"
+              style={{
+                backgroundColor: "#fef2f2",
+                borderColor: "#fecaca",
+                color: "#b91c1c",
+              }}
+              className="border p-4 rounded-2xl mb-6 font-medium text-sm"
+            >
               {error}
             </div>
           )}
@@ -183,7 +257,10 @@ export default function Signup() {
           <form onSubmit={handleSubmit}>
             {/* Full Name */}
             <div className="mb-5">
-              <label className="block font-semibold mb-2">
+              <label
+                style={{ color: "#0d2e4f" }}
+                className="block font-semibold mb-2 text-sm"
+              >
                 Full Name
               </label>
 
@@ -193,13 +270,17 @@ export default function Signup() {
                 value={formData.fullname}
                 onChange={handleChange}
                 placeholder="John Doe"
-                className="w-full border border-gray-300 rounded-2xl p-4 focus:ring-2 focus:ring-green-700 outline-none"
+                style={inputStyle}
+                className="w-full border rounded-2xl p-4 text-sm focus:ring-2 focus:ring-[#2fd3a0] outline-none"
               />
             </div>
 
             {/* Email */}
             <div className="mb-5">
-              <label className="block font-semibold mb-2">
+              <label
+                style={{ color: "#0d2e4f" }}
+                className="block font-semibold mb-2 text-sm"
+              >
                 Email
               </label>
 
@@ -209,13 +290,17 @@ export default function Signup() {
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="john@email.com"
-                className="w-full border border-gray-300 rounded-2xl p-4 focus:ring-2 focus:ring-green-700 outline-none"
+                style={inputStyle}
+                className="w-full border rounded-2xl p-4 text-sm focus:ring-2 focus:ring-[#2fd3a0] outline-none"
               />
             </div>
 
             {/* Password */}
             <div className="mb-5">
-              <label className="block font-semibold mb-2">
+              <label
+                style={{ color: "#0d2e4f" }}
+                className="block font-semibold mb-2 text-sm"
+              >
                 Password
               </label>
 
@@ -225,13 +310,17 @@ export default function Signup() {
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="Minimum 6 characters"
-                className="w-full border border-gray-300 rounded-2xl p-4 focus:ring-2 focus:ring-green-700 outline-none"
+                style={inputStyle}
+                className="w-full border rounded-2xl p-4 text-sm focus:ring-2 focus:ring-[#2fd3a0] outline-none"
               />
             </div>
 
             {/* Confirm Password */}
             <div className="mb-6">
-              <label className="block font-semibold mb-2">
+              <label
+                style={{ color: "#0d2e4f" }}
+                className="block font-semibold mb-2 text-sm"
+              >
                 Confirm Password
               </label>
 
@@ -241,7 +330,8 @@ export default function Signup() {
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 placeholder="Re-enter password"
-                className="w-full border border-gray-300 rounded-2xl p-4 focus:ring-2 focus:ring-green-700 outline-none"
+                style={inputStyle}
+                className="w-full border rounded-2xl p-4 text-sm focus:ring-2 focus:ring-[#2fd3a0] outline-none"
               />
             </div>
 
@@ -249,29 +339,41 @@ export default function Signup() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-green-700 hover:bg-green-800 disabled:opacity-60 transition text-white py-4 rounded-2xl font-bold text-xl"
+              style={{ backgroundColor: "#2fd3a0", color: "#0d2e4f" }}
+              className="w-full disabled:opacity-60 transition py-4 rounded-2xl font-bold text-lg sm:text-xl cursor-pointer"
             >
               {loading ? "Creating Account..." : "Create Account →"}
             </button>
           </form>
 
           {/* LOGIN SECTION */}
-          <div className="text-center mt-8">
-            <p className="text-gray-600 mb-4">
+          <div className="text-center mt-7">
+            <p
+              style={{ color: "#486b8a" }}
+              className="mb-3 text-sm"
+            >
               Already have an account?
             </p>
 
             <button
               type="button"
               onClick={() => navigate("/login")}
-              className="w-full border-2 border-green-700 text-green-700 hover:bg-green-700 hover:text-white transition font-semibold py-4 rounded-2xl"
+              style={{
+                backgroundColor: "#e1eff8",
+                borderColor: "#16487a",
+                color: "#0d2e4f",
+              }}
+              className="w-full border-2 hover:bg-[#d6f7ec] transition font-semibold py-3.5 rounded-2xl cursor-pointer"
             >
               Log In
             </button>
           </div>
 
           {/* Footer */}
-          <p className="text-center text-sm text-gray-400 mt-10 leading-relaxed">
+          <p
+            style={{ color: "#486b8a" }}
+            className="text-center text-xs sm:text-sm mt-8 leading-relaxed"
+          >
             By creating an account, you agree to use
             TIGOM responsibly. Your account is saved
             to the TIGOM SQLite database.

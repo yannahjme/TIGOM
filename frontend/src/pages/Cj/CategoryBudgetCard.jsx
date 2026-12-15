@@ -1,10 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import "./CategoryBudgetCard.css";
 import { api, getUserId, onDataChanged } from "../../lib/api";
 import { INCOME_CATEGORIES, loadCategories } from "../../lib/categories";
 import { isInPeriod } from "../../components/Pauline/dashboardCalc";
 
-const COLORS = ["#c58b63", "#568c7b", "#b66b7a"];
+const COLORS = ["#16487a", "#2fd3a0", "#0d2e4f"];
 
 function CategoryBudgetCard() {
   const userId = getUserId();
@@ -147,8 +146,8 @@ function CategoryBudgetCard() {
                     <div
                       className="category-icon"
                       style={{
-                        color: category.color,
-                        backgroundColor: `${category.color}18`,
+                        color: "#0d2e4f",
+                        backgroundColor: "#d6f7ec",
                       }}
                       aria-hidden="true"
                     >
@@ -179,7 +178,7 @@ function CategoryBudgetCard() {
                     className="category-progress-fill"
                     style={{
                       width: `${categoryPercentage}%`,
-                      backgroundColor: category.color,
+                      backgroundColor: "#2fd3a0",
                     }}
                   />
                 </div>
@@ -203,8 +202,8 @@ function CategoryBudgetCard() {
                 <div
                   className="category-icon"
                   style={{
-                    color: income.color,
-                    backgroundColor: `${income.color}18`,
+                    color: "#0d2e4f",
+                    backgroundColor: "#d6f7ec",
                   }}
                   aria-hidden="true"
                 >

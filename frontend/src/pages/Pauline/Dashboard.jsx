@@ -15,7 +15,6 @@ import {
 // connected from Cj's NotificationCenter.jsx so Dashboard matches /notifications
 import { buildNotifications } from "../Cj/NotificationCenter";
 import { api, getStoredUser, getUserId, onDataChanged } from "../../lib/api";
-import "./Dashboard.css";
 
 const EMPTY = {
   accounts: [],

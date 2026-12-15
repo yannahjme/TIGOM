@@ -3,9 +3,9 @@ import {
   AddCategory,
   CategoryList,
   EditCategory,
-} from "../components/categories/CategoryComponents";
-import { getUserId } from "../lib/api";
-import { categoriesKey, loadCategories } from "../lib/categories";
+} from "../../components/Pauline/CategoryComponents";
+import { getUserId } from "../../lib/api";
+import { categoriesKey, loadCategories } from "../../lib/categories";
 
 export default function Categories() {
   const storageKey = categoriesKey(getUserId());
@@ -76,11 +76,16 @@ export default function Categories() {
   const editing = categories.find((c) => c.id === editingId);
 
   return (
-    <div className="min-h-screen bg-[#F7F8F5] text-gray-900 px-8 py-7">
+    <div
+      style={{ backgroundColor: "#eaf4fa", color: "#16487a" }}
+      className="min-h-screen px-8 py-7"
+    >
       <div className="max-w-6xl mx-auto">
         <div className="mb-7">
-          <h1 className="text-4xl font-bold text-gray-900">Categories</h1>
-          <p className="text-sm text-gray-500 mt-1.5">
+          <h1 style={{ color: "#0d2e4f" }} className="text-4xl font-bold">
+            Categories
+          </h1>
+          <p style={{ color: "#486b8a" }} className="text-sm mt-1.5">
             Manage your spending categories and set a monthly limit for each.
           </p>
         </div>
@@ -88,7 +93,12 @@ export default function Categories() {
         {message && (
           <p
             role="status"
-            className="mb-5 rounded-2xl bg-[#EBF7F0] border border-[#006241]/30 px-4 py-3 text-sm text-[#006241]"
+            style={{
+              backgroundColor: "#d6f7ec",
+              borderColor: "#9cebd2",
+              color: "#0d2e4f",
+            }}
+            className="mb-5 rounded-2xl border px-4 py-3 text-sm font-medium"
           >
             {message}
           </p>

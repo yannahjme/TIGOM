@@ -34,7 +34,7 @@ import Transactions from "./pages/Cj/Transactions";
 import CategoryBudgetCard from "./pages/Cj/CategoryBudgetCard";
 
 // Categories
-import Categories from "./pages/Categories";
+import Categories from "./pages/Pauline/Categories";
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -54,7 +54,13 @@ class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return React.createElement(
         "div",
-        { className: "min-h-screen bg-red-50 text-red-900 p-6 font-mono" },
+        {
+          style: {
+            backgroundColor: "#fef2f2",
+            color: "#b91c1c",
+          },
+          className: "min-h-screen p-6 font-mono",
+        },
         React.createElement(
           "h2",
           { className: "text-lg font-bold mb-2" },
@@ -97,24 +103,32 @@ function RightNotificationEdge({ isOpen, unreadCount, onToggle }) {
         transform: "translateY(-50%)",
         zIndex: 10001,
         transition: "right 200ms ease, background-color 160ms ease",
+        backgroundColor: "#f5faff",
+        borderColor: "#cce2f0",
+        color: "#0d2e4f",
       },
       className:
-        "flex flex-col items-center gap-2 py-3.5 px-2 rounded-l-2xl bg-white border border-r-0 border-gray-200 shadow-lg text-gray-800 hover:bg-green-50 hover:text-green-800 cursor-pointer select-none",
+        "flex flex-col items-center gap-2 py-3.5 px-2 rounded-l-2xl border border-r-0 shadow-lg hover:brightness-98 cursor-pointer select-none",
     },
     React.createElement(ChevronLeft, {
       size: 15,
+      style: { color: "#16487a" },
       className: `transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`,
     }),
     React.createElement(
       "div",
       { className: "relative flex items-center justify-center" },
-      React.createElement(Bell, { size: 19, className: "text-green-700" }),
+      React.createElement(Bell, { size: 19, style: { color: "#16487a" } }),
       unreadCount > 0 &&
         React.createElement(
           "span",
           {
+            style: {
+              backgroundColor: "#2fd3a0",
+              color: "#0d2e4f",
+            },
             className:
-              "absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-green-600 text-white text-[10px] font-bold flex items-center justify-center leading-none",
+              "absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center leading-none",
           },
           unreadCount > 99 ? "99+" : unreadCount
         )
@@ -122,8 +136,8 @@ function RightNotificationEdge({ isOpen, unreadCount, onToggle }) {
     React.createElement(
       "span",
       {
-        style: { writingMode: "vertical-rl" },
-        className: "text-[10px] font-bold tracking-wider uppercase text-gray-600",
+        style: { writingMode: "vertical-rl", color: "#486b8a" },
+        className: "text-[10px] font-bold tracking-wider uppercase",
       },
       "Alerts"
     )
@@ -201,9 +215,10 @@ function AppContent() {
   return React.createElement(
     "div",
     {
+      style: { backgroundColor: "#eaf4fa" },
       className: hideNavbar
-        ? "min-h-screen bg-gray-50"
-        : "min-h-screen flex items-start bg-gray-50 relative",
+        ? "min-h-screen"
+        : "min-h-screen flex items-start relative",
     },
     !hideNavbar && React.createElement(NavigationBar),
     React.createElement(

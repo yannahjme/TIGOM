@@ -259,26 +259,41 @@ export default function AccountOverview() {
     }
   };
 
+  const inputStyle = {
+    backgroundColor: "#f5faff",
+    borderColor: "#cce2f0",
+    color: "#0d2e4f",
+  };
+
   const inputClass =
-    "w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#006241]";
+    "w-full border rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#2fd3a0]";
 
   return (
-    <div className="min-h-screen bg-[#F7F8F5] text-gray-900 px-8 py-7">
+    <div
+      style={{ backgroundColor: "#eaf4fa", color: "#16487a" }}
+      className="min-h-screen px-8 py-7"
+    >
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-wrap items-start justify-between gap-4 mb-7">
           <div>
-            <p className="uppercase tracking-[0.2em] text-xs font-semibold text-gray-500">
+            <p
+              style={{ color: "#486b8a" }}
+              className="uppercase tracking-[0.2em] text-xs font-semibold"
+            >
               YOUR MONEY
             </p>
-            <h1 className="text-4xl font-bold text-gray-900 mt-1">Account Overview</h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <h1 style={{ color: "#0d2e4f" }} className="text-4xl font-bold mt-1">
+              Account Overview
+            </h1>
+            <p style={{ color: "#486b8a" }} className="text-sm mt-1">
               Your wallets and starting balances. Together they make your total balance.
             </p>
           </div>
           <button
             type="button"
             onClick={() => navigate("/dashboard")}
-            className="px-5 py-2.5 rounded-xl bg-[#006241] hover:bg-[#004f34] text-white text-sm font-semibold transition"
+            style={{ backgroundColor: "#2fd3a0", color: "#0d2e4f" }}
+            className="px-5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer"
           >
             Go to dashboard →
           </button>
@@ -287,58 +302,107 @@ export default function AccountOverview() {
         {message.text && (
           <p
             role="status"
-            className={`mb-5 rounded-2xl border px-4 py-3 text-sm ${
+            style={
               message.error
-                ? "bg-red-50 border-red-200 text-red-700"
-                : "bg-[#EBF7F0] border-[#006241]/30 text-[#006241]"
-            }`}
+                ? {
+                    backgroundColor: "#fef2f2",
+                    borderColor: "#fecaca",
+                    color: "#b91c1c",
+                  }
+                : {
+                    backgroundColor: "#d6f7ec",
+                    borderColor: "#9cebd2",
+                    color: "#0d2e4f",
+                  }
+            }
+            className="mb-5 rounded-2xl border px-4 py-3 text-sm font-medium"
           >
             {message.text}
           </p>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <section className="lg:col-span-7 bg-white border border-gray-200/80 rounded-2xl p-6 shadow-2xs">
+          <section
+            style={{
+              backgroundColor: "#f5faff",
+              borderColor: "#cce2f0",
+              color: "#16487a",
+            }}
+            className="lg:col-span-7 border rounded-2xl p-6 shadow-xs"
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <p className="uppercase text-[11px] font-semibold tracking-wider text-gray-400">
+                <p
+                  style={{ color: "#486b8a" }}
+                  className="uppercase text-[11px] font-bold tracking-wider"
+                >
                   TOTAL BALANCE
                 </p>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EBF7F0] text-[#006241]">
+                <span
+                  style={{ backgroundColor: "#d6f7ec", color: "#0d2e4f" }}
+                  className="px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                >
                   {accounts.length} {accounts.length === 1 ? "account" : "accounts"}
                 </span>
               </div>
             </div>
-            <p className="text-4xl font-bold text-gray-900 mt-2">{peso(total)}</p>
+            <p style={{ color: "#0d2e4f" }} className="text-4xl font-bold mt-2">
+              {peso(total)}
+            </p>
 
             {loading ? (
-              <p className="text-sm text-gray-500 mt-6">Loading wallets...</p>
+              <p style={{ color: "#486b8a" }} className="text-sm mt-6">
+                Loading wallets...
+              </p>
             ) : accounts.length === 0 ? (
-              <p className="text-sm text-gray-500 mt-6">
+              <p style={{ color: "#486b8a" }} className="text-sm mt-6">
                 No wallet yet. Add one on the right, or record income below and a Cash
                 wallet is created for you.
               </p>
             ) : (
-              <ul className="mt-6 divide-y divide-gray-100">
+              <ul
+                style={{ borderColor: "#cce2f0" }}
+                className="mt-6 divide-y"
+              >
                 {accounts.map((a) => (
-                  <li key={a.id} className="py-3.5 flex items-center justify-between gap-4">
+                  <li
+                    key={a.id}
+                    style={{ borderColor: "#cce2f0" }}
+                    className="py-3.5 flex items-center justify-between gap-4"
+                  >
                     <div className="min-w-0">
-                      <p className="font-semibold text-gray-900 truncate">{a.name}</p>
-                      <p className="text-xs text-gray-500">{a.type}</p>
+                      <p style={{ color: "#0d2e4f" }} className="font-semibold truncate">
+                        {a.name}
+                      </p>
+                      <p style={{ color: "#486b8a" }} className="text-xs">
+                        {a.type}
+                      </p>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="font-bold text-gray-900">{peso(a.balance)}</span>
+                      <span style={{ color: "#0d2e4f" }} className="font-bold">
+                        {peso(a.balance)}
+                      </span>
                       <button
                         type="button"
                         onClick={() => startEdit(a)}
-                        className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                        style={{
+                          backgroundColor: "#f5faff",
+                          borderColor: "#cce2f0",
+                          color: "#0d2e4f",
+                        }}
+                        className="px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDelete(a)}
-                        className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-red-50 hover:text-red-600"
+                        style={{
+                          backgroundColor: "#f5faff",
+                          borderColor: "#cce2f0",
+                          color: "#16487a",
+                        }}
+                        className="px-3 py-1.5 rounded-lg border text-xs font-semibold hover:bg-[#fef2f2] hover:text-[#b91c1c] cursor-pointer"
                       >
                         Delete
                       </button>
@@ -351,16 +415,25 @@ export default function AccountOverview() {
 
           <form
             onSubmit={handleSubmit}
-            className="lg:col-span-5 bg-white border border-gray-200/80 rounded-2xl p-6 shadow-2xs space-y-4"
+            style={{
+              backgroundColor: "#f5faff",
+              borderColor: "#cce2f0",
+              color: "#16487a",
+            }}
+            className="lg:col-span-5 border rounded-2xl p-6 shadow-xs space-y-4"
           >
-            <h2 className="text-xl font-bold text-gray-900">
+            <h2 style={{ color: "#0d2e4f" }} className="text-xl font-bold">
               {editingId ? "Edit wallet" : "Add a wallet"}
             </h2>
 
-            <label className="block text-sm font-semibold text-gray-800">
+            <label
+              style={{ color: "#0d2e4f" }}
+              className="block text-sm font-semibold"
+            >
               Name
               <input
                 required
+                style={inputStyle}
                 className={`${inputClass} mt-1.5 font-normal`}
                 placeholder="e.g., GCash"
                 value={form.name}
@@ -368,9 +441,13 @@ export default function AccountOverview() {
               />
             </label>
 
-            <label className="block text-sm font-semibold text-gray-800">
+            <label
+              style={{ color: "#0d2e4f" }}
+              className="block text-sm font-semibold"
+            >
               Type
               <select
+                style={inputStyle}
                 className={`${inputClass} mt-1.5 font-normal`}
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
@@ -381,11 +458,15 @@ export default function AccountOverview() {
               </select>
             </label>
 
-            <label className="block text-sm font-semibold text-gray-800">
+            <label
+              style={{ color: "#0d2e4f" }}
+              className="block text-sm font-semibold"
+            >
               {editingId ? "Balance (₱)" : "Starting balance (₱)"}
               <input
                 type="number"
                 step="any"
+                style={inputStyle}
                 className={`${inputClass} mt-1.5 font-normal`}
                 placeholder="0"
                 value={form.balance}
@@ -397,7 +478,8 @@ export default function AccountOverview() {
               <button
                 type="submit"
                 disabled={saving || !userId}
-                className="flex-1 bg-[#006241] hover:bg-[#004f34] disabled:opacity-60 text-white font-semibold py-3 rounded-xl text-sm"
+                style={{ backgroundColor: "#2fd3a0", color: "#0d2e4f" }}
+                className="flex-1 disabled:opacity-60 font-bold py-3 rounded-xl text-sm cursor-pointer"
               >
                 {saving ? "Saving..." : editingId ? "Save changes" : "Add wallet"}
               </button>
@@ -405,7 +487,12 @@ export default function AccountOverview() {
                 <button
                   type="button"
                   onClick={reset}
-                  className="px-5 py-3 rounded-xl border border-gray-200 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                  style={{
+                    backgroundColor: "#e1eff8",
+                    borderColor: "#cce2f0",
+                    color: "#0d2e4f",
+                  }}
+                  className="px-5 py-3 rounded-xl border text-sm font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -415,16 +502,25 @@ export default function AccountOverview() {
         </div>
 
         {/* Income Selection Section */}
-        <section className="mt-6 bg-white border border-gray-200/80 rounded-2xl p-6 shadow-2xs">
+        <section
+          style={{
+            backgroundColor: "#f5faff",
+            borderColor: "#cce2f0",
+            color: "#16487a",
+          }}
+          className="mt-6 border rounded-2xl p-6 shadow-xs"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
             <div>
-              <h2 className="text-xl font-bold text-gray-900">Income</h2>
-              <p className="text-sm text-gray-500">
+              <h2 style={{ color: "#0d2e4f" }} className="text-xl font-bold">
+                Income
+              </h2>
+              <p style={{ color: "#486b8a" }} className="text-sm">
                 Select a source of income to log money into your wallet.
               </p>
             </div>
-            <span className="text-xs font-medium text-gray-500">
-              Selected: <strong className="text-[#006241]">{selectedSource}</strong>
+            <span style={{ color: "#486b8a" }} className="text-xs font-medium">
+              Selected: <strong style={{ color: "#0d2e4f" }}>{selectedSource}</strong>
             </span>
           </div>
 
@@ -438,22 +534,40 @@ export default function AccountOverview() {
                   key={source.id}
                   type="button"
                   onClick={() => setSelectedSource(source.label)}
-                  className={`text-left rounded-2xl border p-5 transition flex flex-col justify-between ${
+                  style={
                     isSelected
-                      ? "border-[#006241] bg-[#EBF7F0]/35 ring-1 ring-[#006241]"
-                      : "border-gray-200 bg-white hover:border-gray-300"
+                      ? {
+                          backgroundColor: "#d6f7ec",
+                          borderColor: "#2fd3a0",
+                        }
+                      : {
+                          backgroundColor: "#f5faff",
+                          borderColor: "#cce2f0",
+                        }
+                  }
+                  className={`text-left rounded-2xl border p-5 transition flex flex-col justify-between cursor-pointer ${
+                    isSelected ? "ring-1 ring-[#2fd3a0]" : ""
                   }`}
                 >
                   <div>
-                    <p className="font-bold text-gray-900 leading-snug">{source.label}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">Source of income</p>
+                    <p style={{ color: "#0d2e4f" }} className="font-bold leading-snug">
+                      {source.label}
+                    </p>
+                    <p style={{ color: "#486b8a" }} className="text-xs mt-0.5">
+                      Source of income
+                    </p>
                   </div>
 
-                  <div className="mt-5 pt-3 border-t border-gray-100 flex items-baseline justify-between gap-2">
-                    <span className="text-lg font-bold text-gray-900">
+                  <div
+                    style={{ borderColor: "#cce2f0" }}
+                    className="mt-5 pt-3 border-t flex items-baseline justify-between gap-2"
+                  >
+                    <span style={{ color: "#0d2e4f" }} className="text-lg font-bold">
                       {pesoShort(receivedAmount)}
                     </span>
-                    <span className="text-xs text-gray-400">Received</span>
+                    <span style={{ color: "#486b8a" }} className="text-xs">
+                      Received
+                    </span>
                   </div>
                 </button>
               );
@@ -462,11 +576,16 @@ export default function AccountOverview() {
 
           <form
             onSubmit={handleRecordIncome}
-            className="mt-6 pt-5 border-t border-gray-100 grid grid-cols-1 md:grid-cols-12 gap-4 items-end"
+            style={{ borderColor: "#cce2f0" }}
+            className="mt-6 pt-5 border-t grid grid-cols-1 md:grid-cols-12 gap-4 items-end"
           >
-            <label className="block md:col-span-3 text-sm font-semibold text-gray-800">
+            <label
+              style={{ color: "#0d2e4f" }}
+              className="block md:col-span-3 text-sm font-semibold"
+            >
               Source
               <select
+                style={inputStyle}
                 className={`${inputClass} mt-1.5 font-normal`}
                 value={selectedSource}
                 onChange={(e) => setSelectedSource(e.target.value)}
@@ -479,9 +598,13 @@ export default function AccountOverview() {
               </select>
             </label>
 
-            <label className="block md:col-span-3 text-sm font-semibold text-gray-800">
+            <label
+              style={{ color: "#0d2e4f" }}
+              className="block md:col-span-3 text-sm font-semibold"
+            >
               Deposit to wallet
               <select
+                style={inputStyle}
                 className={`${inputClass} mt-1.5 font-normal`}
                 value={incomeWalletId}
                 onChange={(e) => setIncomeWalletId(e.target.value)}
@@ -498,7 +621,10 @@ export default function AccountOverview() {
               </select>
             </label>
 
-            <label className="block md:col-span-2 text-sm font-semibold text-gray-800">
+            <label
+              style={{ color: "#0d2e4f" }}
+              className="block md:col-span-2 text-sm font-semibold"
+            >
               Amount (₱)
               <input
                 type="number"
@@ -506,17 +632,22 @@ export default function AccountOverview() {
                 min="0.01"
                 required
                 placeholder="0.00"
+                style={inputStyle}
                 className={`${inputClass} mt-1.5 font-normal`}
                 value={incomeAmount}
                 onChange={(e) => setIncomeAmount(e.target.value)}
               />
             </label>
 
-            <label className="block md:col-span-2 text-sm font-semibold text-gray-800">
+            <label
+              style={{ color: "#0d2e4f" }}
+              className="block md:col-span-2 text-sm font-semibold"
+            >
               Note (optional)
               <input
                 type="text"
                 placeholder="e.g., Weekly allowance"
+                style={inputStyle}
                 className={`${inputClass} mt-1.5 font-normal`}
                 value={incomeNote}
                 onChange={(e) => setIncomeNote(e.target.value)}
@@ -527,7 +658,8 @@ export default function AccountOverview() {
               <button
                 type="submit"
                 disabled={recordingIncome || !userId}
-                className="w-full bg-[#006241] hover:bg-[#004f34] disabled:opacity-60 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition"
+                style={{ backgroundColor: "#2fd3a0", color: "#0d2e4f" }}
+                className="w-full disabled:opacity-60 font-bold py-2.5 px-4 rounded-xl text-sm transition cursor-pointer"
               >
                 {recordingIncome ? "Adding..." : "Add income"}
               </button>

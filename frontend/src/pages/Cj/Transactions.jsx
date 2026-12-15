@@ -1,7 +1,5 @@
-
 import React, { useEffect, useMemo, useState } from "react";
 import { api, getUserId, notifyDataChanged, onDataChanged } from "../../lib/api";
-import "./Transactions.css";
 
 const Transactions = () => {
   const [transactions, setTransactions] = useState([]);

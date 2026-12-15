@@ -162,14 +162,23 @@ export default function AddEntry() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8F5] text-gray-900 px-8 py-7">
+    <div
+      style={{ backgroundColor: "#eaf4fa", color: "#16487a" }}
+      className="min-h-screen px-8 py-7"
+    >
       <div className="max-w-6xl mx-auto">
         {/* Page Header */}
         <div className="mb-7">
-          <h1 className="text-4xl font-bold text-gray-900">
+          <h1
+            style={{ color: "#0d2e4f" }}
+            className="text-4xl font-bold"
+          >
             Add expense or income
           </h1>
-          <p className="text-sm text-gray-500 mt-1.5">
+          <p
+            style={{ color: "#486b8a" }}
+            className="text-sm mt-1.5"
+          >
             Enter the amount, category, and date. You can also upload a receipt
             photo as proof.
           </p>
@@ -180,17 +189,28 @@ export default function AddEntry() {
           {/* LEFT FORM CARD */}
           <form
             onSubmit={handleSaveEntry}
-            className="lg:col-span-8 bg-white border border-gray-200/80 rounded-2xl p-6 shadow-2xs"
+            style={{
+              backgroundColor: "#f5faff",
+              borderColor: "#cce2f0",
+              color: "#16487a",
+            }}
+            className="lg:col-span-8 border rounded-2xl p-6 shadow-xs"
           >
             {/* Expense / Income Segmented Toggle */}
-            <div className="grid grid-cols-2 bg-[#F2F3EF] p-1 rounded-full mb-6">
+            <div
+              style={{ backgroundColor: "#e1eff8" }}
+              className="grid grid-cols-2 p-1 rounded-full mb-6"
+            >
               <button
                 type="button"
                 onClick={() => handleTypeSwitch("expense")}
-                className={`py-2.5 rounded-full text-sm font-semibold flex items-center justify-center gap-2 transition ${
+                style={
                   entryType === "expense"
-                    ? "bg-white text-gray-900 shadow-xs"
-                    : "text-gray-500 hover:text-gray-800"
+                    ? { backgroundColor: "#2fd3a0", color: "#0d2e4f" }
+                    : { backgroundColor: "transparent", color: "#486b8a" }
+                }
+                className={`py-2.5 rounded-full text-sm font-semibold flex items-center justify-center gap-2 transition ${
+                  entryType === "expense" ? "shadow-xs font-bold" : ""
                 }`}
               >
                 <span>↑</span>
@@ -200,10 +220,13 @@ export default function AddEntry() {
               <button
                 type="button"
                 onClick={() => handleTypeSwitch("income")}
-                className={`py-2.5 rounded-full text-sm font-semibold flex items-center justify-center gap-2 transition ${
+                style={
                   entryType === "income"
-                    ? "bg-white text-gray-900 shadow-xs"
-                    : "text-gray-500 hover:text-gray-800"
+                    ? { backgroundColor: "#2fd3a0", color: "#0d2e4f" }
+                    : { backgroundColor: "transparent", color: "#486b8a" }
+                }
+                className={`py-2.5 rounded-full text-sm font-semibold flex items-center justify-center gap-2 transition ${
+                  entryType === "income" ? "shadow-xs font-bold" : ""
                 }`}
               >
                 <span>↓</span>
@@ -213,11 +236,20 @@ export default function AddEntry() {
 
             {feedback.message && (
               <div
-                className={`mb-5 px-4 py-3 rounded-xl text-sm font-medium ${
+                style={
                   feedback.type === "error"
-                    ? "bg-red-50 text-red-700 border border-red-200"
-                    : "bg-emerald-50 text-[#006241] border border-emerald-200"
-                }`}
+                    ? {
+                        backgroundColor: "#fef2f2",
+                        color: "#b91c1c",
+                        borderColor: "#fecaca",
+                      }
+                    : {
+                        backgroundColor: "#d6f7ec",
+                        color: "#0d2e4f",
+                        borderColor: "#9cebd2",
+                      }
+                }
+                className="mb-5 px-4 py-3 rounded-xl text-sm font-medium border"
               >
                 {feedback.message}
               </div>
@@ -225,12 +257,26 @@ export default function AddEntry() {
 
             {/* Amount Input */}
             <div className="mb-6">
-              <label className="block text-sm font-semibold text-gray-800 mb-2">
+              <label
+                style={{ color: "#0d2e4f" }}
+                className="block text-sm font-semibold mb-2"
+              >
                 Amount
               </label>
 
-              <div className="flex items-center bg-[#F4F5F2] border border-gray-200 rounded-2xl px-4 py-3.5 focus-within:ring-2 focus-within:ring-[#006241] focus-within:bg-white transition">
-                <span className="text-2xl font-bold text-gray-400 mr-2">₱</span>
+              <div
+                style={{
+                  backgroundColor: "#e1eff8",
+                  borderColor: "#cce2f0",
+                }}
+                className="flex items-center border rounded-2xl px-4 py-3.5 focus-within:ring-2 focus-within:ring-[#2fd3a0] focus-within:bg-[#f5faff] transition"
+              >
+                <span
+                  style={{ color: "#486b8a" }}
+                  className="text-2xl font-bold mr-2"
+                >
+                  ₱
+                </span>
                 <input
                   type="number"
                   min="0"
@@ -238,7 +284,8 @@ export default function AddEntry() {
                   placeholder="0"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full bg-transparent text-2xl font-bold text-gray-900 placeholder-gray-400 outline-none"
+                  style={{ color: "#0d2e4f" }}
+                  className="w-full bg-transparent text-2xl font-bold outline-none"
                 />
               </div>
 
@@ -251,11 +298,20 @@ export default function AddEntry() {
                       key={preset}
                       type="button"
                       onClick={() => setAmount(String(preset))}
-                      className={`px-3.5 py-1 rounded-full text-xs font-semibold border transition ${
+                      style={
                         isSelected
-                          ? "bg-[#EBF7F0] border-[#006241] text-[#006241]"
-                          : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
-                      }`}
+                          ? {
+                              backgroundColor: "#d6f7ec",
+                              borderColor: "#2fd3a0",
+                              color: "#0d2e4f",
+                            }
+                          : {
+                              backgroundColor: "#f5faff",
+                              borderColor: "#cce2f0",
+                              color: "#16487a",
+                            }
+                      }
+                      className="px-3.5 py-1 rounded-full text-xs font-semibold border transition"
                     >
                       ₱{preset}
                     </button>
@@ -268,7 +324,8 @@ export default function AddEntry() {
             <div className="mb-6">
               <label
                 htmlFor="entry-wallet"
-                className="block text-sm font-semibold text-gray-800 mb-2"
+                style={{ color: "#0d2e4f" }}
+                className="block text-sm font-semibold mb-2"
               >
                 Wallet
               </label>
@@ -276,7 +333,12 @@ export default function AddEntry() {
                 id="entry-wallet"
                 value={accountId}
                 onChange={(e) => setAccountId(e.target.value)}
-                className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#006241]"
+                style={{
+                  backgroundColor: "#f5faff",
+                  borderColor: "#cce2f0",
+                  color: "#0d2e4f",
+                }}
+                className="w-full border rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#2fd3a0]"
               >
                 <option value="">
                   {summary.accounts.length === 0
@@ -293,7 +355,10 @@ export default function AddEntry() {
 
             {/* Category Selector */}
             <div className="mb-6">
-              <label className="block text-sm font-semibold text-gray-800 mb-2.5">
+              <label
+                style={{ color: "#0d2e4f" }}
+                className="block text-sm font-semibold mb-2.5"
+              >
                 Category
               </label>
 
@@ -305,10 +370,21 @@ export default function AddEntry() {
                       key={cat.id}
                       type="button"
                       onClick={() => setSelectedCategory(cat.id)}
-                      className={`px-4 py-2 rounded-full text-sm font-medium border flex items-center gap-2 transition ${
+                      style={
                         active
-                          ? "bg-[#EBF7F0] border-[#006241] text-[#006241] font-semibold"
-                          : "bg-white border-gray-200 text-gray-700 hover:bg-gray-50"
+                          ? {
+                              backgroundColor: "#d6f7ec",
+                              borderColor: "#2fd3a0",
+                              color: "#0d2e4f",
+                            }
+                          : {
+                              backgroundColor: "#f5faff",
+                              borderColor: "#cce2f0",
+                              color: "#16487a",
+                            }
+                      }
+                      className={`px-4 py-2 rounded-full text-sm border flex items-center gap-2 transition ${
+                        active ? "font-semibold" : "font-medium"
                       }`}
                     >
                       <span>{cat.icon}</span>
@@ -319,7 +395,10 @@ export default function AddEntry() {
               </div>
 
               {entryType === "expense" && categoryLimit !== null && (
-                <p className="text-xs text-gray-500 mt-2.5">
+                <p
+                  style={{ color: "#486b8a" }}
+                  className="text-xs mt-2.5"
+                >
                   {activeCategoryObj.label} limit: {peso(categoryLimit)} / month
                   · {peso(remainingCategoryLimit)} remaining after this entry.
                 </p>
@@ -327,21 +406,35 @@ export default function AddEntry() {
             </div>
 
             {/* Date & Note Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-6 border-b border-gray-100">
+            <div
+              style={{ borderColor: "#cce2f0" }}
+              className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-6 border-b"
+            >
               <div>
-                <label className="block text-sm font-semibold text-gray-800 mb-2">
+                <label
+                  style={{ color: "#0d2e4f" }}
+                  className="block text-sm font-semibold mb-2"
+                >
                   Date
                 </label>
                 <input
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#006241]"
+                  style={{
+                    backgroundColor: "#f5faff",
+                    borderColor: "#cce2f0",
+                    color: "#0d2e4f",
+                  }}
+                  className="w-full border rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#2fd3a0]"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-800 mb-2">
+                <label
+                  style={{ color: "#0d2e4f" }}
+                  className="block text-sm font-semibold mb-2"
+                >
                   Note
                 </label>
                 <input
@@ -349,9 +442,17 @@ export default function AddEntry() {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="e.g., Lunch at the canteen"
-                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 outline-none focus:ring-2 focus:ring-[#006241]"
+                  style={{
+                    backgroundColor: "#f5faff",
+                    borderColor: "#cce2f0",
+                    color: "#0d2e4f",
+                  }}
+                  className="w-full border rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#2fd3a0]"
                 />
-                <p className="text-xs text-gray-400 mt-1.5">
+                <p
+                  style={{ color: "#486b8a" }}
+                  className="text-xs mt-1.5"
+                >
                   Optional — so you remember where this went.
                 </p>
               </div>
@@ -359,13 +460,28 @@ export default function AddEntry() {
 
             {/* Receipt Photo Upload */}
             <div className="pt-5 mb-6">
-              <label className="block text-sm font-semibold text-gray-800 mb-2.5">
+              <label
+                style={{ color: "#0d2e4f" }}
+                className="block text-sm font-semibold mb-2.5"
+              >
                 Receipt photo{" "}
-                <span className="font-normal text-gray-400">(optional)</span>
+                <span
+                  style={{ color: "#486b8a" }}
+                  className="font-normal"
+                >
+                  (optional)
+                </span>
               </label>
 
               <div className="flex items-center gap-3.5">
-                <div className="w-16 h-16 rounded-2xl bg-[#F4F5F2] border border-gray-200 flex items-center justify-center overflow-hidden text-gray-400 text-xl shrink-0">
+                <div
+                  style={{
+                    backgroundColor: "#e1eff8",
+                    borderColor: "#cce2f0",
+                    color: "#16487a",
+                  }}
+                  className="w-16 h-16 rounded-2xl border flex items-center justify-center overflow-hidden text-xl shrink-0"
+                >
                   {receiptPreview ? (
                     <img
                       src={receiptPreview}
@@ -388,13 +504,21 @@ export default function AddEntry() {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="px-4 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-sm font-semibold text-gray-800 flex items-center gap-2 transition"
+                    style={{
+                      backgroundColor: "#f5faff",
+                      borderColor: "#cce2f0",
+                      color: "#0d2e4f",
+                    }}
+                    className="px-4 py-2 rounded-xl border text-sm font-semibold flex items-center gap-2 transition"
                   >
                     <span>📷</span>
                     <span>{receiptFile ? "Change photo" : "Upload"}</span>
                   </button>
                   {receiptFile && (
-                    <p className="text-xs text-gray-500 mt-1 truncate max-w-[220px]">
+                    <p
+                      style={{ color: "#486b8a" }}
+                      className="text-xs mt-1 truncate max-w-[220px]"
+                    >
                       {receiptFile.name}
                     </p>
                   )}
@@ -407,7 +531,11 @@ export default function AddEntry() {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex-1 bg-[#006241] hover:bg-[#004f34] disabled:opacity-60 text-white font-semibold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 transition"
+                style={{
+                  backgroundColor: "#2fd3a0",
+                  color: "#0d2e4f",
+                }}
+                className="flex-1 disabled:opacity-60 font-bold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 transition"
               >
                 <span>✓</span>
                 <span>{saving ? "Saving..." : "Save entry"}</span>
@@ -416,7 +544,12 @@ export default function AddEntry() {
               <button
                 type="button"
                 onClick={() => navigate("/transactions")}
-                className="px-6 py-3.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-sm font-semibold text-gray-800 transition"
+                style={{
+                  backgroundColor: "#e1eff8",
+                  borderColor: "#cce2f0",
+                  color: "#0d2e4f",
+                }}
+                className="px-6 py-3.5 rounded-xl border text-sm font-semibold transition"
               >
                 History
               </button>
@@ -426,38 +559,66 @@ export default function AddEntry() {
           {/* RIGHT SUMMARY COLUMN */}
           <div className="lg:col-span-4 space-y-5">
             {/* Current Status Card */}
-            <div className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-2xs">
-              <h2 className="text-base font-bold text-gray-900 mb-4">
+            <div
+              style={{
+                backgroundColor: "#f5faff",
+                borderColor: "#cce2f0",
+                color: "#16487a",
+              }}
+              className="border rounded-2xl p-5 shadow-xs"
+            >
+              <h2
+                style={{ color: "#0d2e4f" }}
+                className="text-base font-bold mb-4"
+              >
                 Current status
               </h2>
 
               <div className="space-y-3 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-500">Total balance</span>
-                  <span className="font-bold text-gray-900">
+                  <span style={{ color: "#486b8a" }}>Total balance</span>
+                  <span
+                    style={{ color: "#0d2e4f" }}
+                    className="font-bold"
+                  >
                     {peso(summary.total_balance)}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-500">Spent today</span>
-                  <span className="font-bold text-gray-900">
+                  <span style={{ color: "#486b8a" }}>Spent today</span>
+                  <span
+                    style={{ color: "#0d2e4f" }}
+                    className="font-bold"
+                  >
                     {peso(spentToday)}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-                  <span className="text-gray-500">Daily allowance</span>
-                  <span className="font-bold text-[#006241]">
+                <div
+                  style={{ borderColor: "#cce2f0" }}
+                  className="flex items-center justify-between pb-3 border-b"
+                >
+                  <span style={{ color: "#486b8a" }}>Daily allowance</span>
+                  <span
+                    style={{ color: "#0d2e4f" }}
+                    className="font-bold"
+                  >
                     {peso(dailyAllowance)}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-gray-600 font-medium">
+                  <span
+                    style={{ color: "#16487a" }}
+                    className="font-medium"
+                  >
                     Available today
                   </span>
-                  <span className="font-bold text-gray-900">
+                  <span
+                    style={{ color: "#0d2e4f" }}
+                    className="font-bold"
+                  >
                     {peso(remainingToday)}
                   </span>
                 </div>
@@ -465,40 +626,92 @@ export default function AddEntry() {
             </div>
 
             {/* Saving Tip Card */}
-            <div className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-2xs">
+            <div
+              style={{
+                backgroundColor: "#f5faff",
+                borderColor: "#cce2f0",
+                color: "#16487a",
+              }}
+              className="border rounded-2xl p-5 shadow-xs"
+            >
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-[#006241]">💡</span>
-                <h3 className="text-sm font-bold text-gray-900">Saving tip</h3>
+                <span style={{ color: "#16487a" }}>💡</span>
+                <h3
+                  style={{ color: "#0d2e4f" }}
+                  className="text-sm font-bold"
+                >
+                  Saving tip
+                </h3>
               </div>
 
-              <p className="text-xs text-gray-500 leading-relaxed mb-4">
+              <p
+                style={{ color: "#486b8a" }}
+                className="text-xs leading-relaxed mb-4"
+              >
                 Record your expenses right away while they are still fresh. It
                 is easier to remember the exact amount and immediately assess if
                 the purchase was worth it.
               </p>
 
               <div className="flex flex-wrap gap-2">
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                <span
+                  style={{
+                    backgroundColor: "#d6f7ec",
+                    color: "#0d2e4f",
+                    borderColor: "#9cebd2",
+                  }}
+                  className="px-2.5 py-1 rounded-full text-xs font-semibold border"
+                >
                   ● Food
                 </span>
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-800 border border-teal-200">
+                <span
+                  style={{
+                    backgroundColor: "#e1eff8",
+                    color: "#16487a",
+                    borderColor: "#cce2f0",
+                  }}
+                  className="px-2.5 py-1 rounded-full text-xs font-semibold border"
+                >
                   ● Transport
                 </span>
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-orange-50 text-orange-800 border border-orange-200">
+                <span
+                  style={{
+                    backgroundColor: "#d6f7ec",
+                    color: "#0d2e4f",
+                    borderColor: "#9cebd2",
+                  }}
+                  className="px-2.5 py-1 rounded-full text-xs font-semibold border"
+                >
                   ● Mobile Load
                 </span>
               </div>
             </div>
 
             {/* Monthly Budget Card */}
-            <div className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-2xs">
-              <p className="uppercase tracking-wider text-[11px] font-semibold text-gray-400">
+            <div
+              style={{
+                backgroundColor: "#f5faff",
+                borderColor: "#cce2f0",
+                color: "#16487a",
+              }}
+              className="border rounded-2xl p-5 shadow-xs"
+            >
+              <p
+                style={{ color: "#486b8a" }}
+                className="uppercase tracking-wider text-[11px] font-bold"
+              >
                 {periodLabel} BUDGET
               </p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">
+              <p
+                style={{ color: "#0d2e4f" }}
+                className="text-2xl font-bold mt-1"
+              >
                 {peso(summary.budget.limit)}
               </p>
-              <p className="text-xs text-gray-500 mt-1">
+              <p
+                style={{ color: "#486b8a" }}
+                className="text-xs mt-1"
+              >
                 {peso(budgetProgress.used)} spent, {peso(budgetProgress.remaining)}{" "}
                 remaining. Change it in Settings.
               </p>
