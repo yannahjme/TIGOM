@@ -219,14 +219,19 @@ function AppContent() {
         }),
         React.createElement(Route, {
           path: "/budget-management",
-          element: React.createElement(CategoryBudgetCard),
+          element: React.createElement(
+            "div",
+            { className: "p-6 sm:p-8" },
+            React.createElement(CategoryBudgetCard)
+          ),
         }),
         React.createElement(Route, {
           path: "/categories",
-          element: React.createElement(ModulePage, {
-            title: "Categories",
-            description: "Manage spending categories and limits.",
-          }),
+          element: React.createElement(
+            "div",
+            { className: "p-6 sm:p-8" },
+            React.createElement(CategoryBudgetCard)
+          ),
         }),
 
         // Fallback
