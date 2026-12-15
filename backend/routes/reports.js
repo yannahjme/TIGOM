@@ -7,10 +7,10 @@ router.get('/:userId', async (req, res) => {
   try {
     const db = await dbPromise;
     const rows = await db.all(
-      `SELECT expense_id AS id, category, amount, expense_date AS date
-       FROM expenses
-       WHERE user_id = ? AND expense_date IS NOT NULL
-       ORDER BY expense_date DESC`,
+      `SELECT transaction_id AS id, category, amount, transaction_date AS date
+       FROM transactions
+       WHERE user_id = ? AND type = 'expense' AND category <> 'Savings'
+       ORDER BY transaction_date DESC`,
       [req.params.userId]
     );
     res.json(rows);

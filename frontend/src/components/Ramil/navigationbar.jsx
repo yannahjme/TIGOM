@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { api, onDataChanged } from "../../lib/api";
 import {
   Home,
   User,
@@ -43,6 +44,25 @@ export default function NavigationBar() {
     currentUser = null;
   }
 
+  const userId = currentUser?.id || currentUser?.user_id;
+  const [totalBalance, setTotalBalance] = useState(null);
+
+  // Sidebar balance = the Dashboard's total balance, refreshed on any change
+  const loadBalance = useCallback(async () => {
+    if (!userId) return setTotalBalance(null);
+    try {
+      const data = await api(`/api/dashboard/${userId}`);
+      setTotalBalance(Number(data.total_balance) || 0);
+    } catch {
+      setTotalBalance(null);
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    loadBalance();
+    return onDataChanged(loadBalance);
+  }, [loadBalance]);
+
   const displayName =
     currentUser?.full_name ||
     currentUser?.fullname ||
@@ -77,10 +97,14 @@ export default function NavigationBar() {
         {/* Savings Card */}
         <div className="mx-5 mb-6 bg-gray-100 rounded-3xl p-5">
           <p className="uppercase text-xs tracking-[3px] text-gray-500">
-            Current Savings
+            Total Balance
           </p>
 
-          <h2 className="text-4xl font-bold mt-2 text-gray-900">₱365</h2>
+          <h2 className="text-4xl font-bold mt-2 text-gray-900">
+            {totalBalance === null
+              ? "—"
+              : `₱${totalBalance.toLocaleString("en-PH", { maximumFractionDigits: 2 })}`}
+          </h2>
         </div>
 
         {/* Navigation */}

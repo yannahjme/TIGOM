@@ -67,6 +67,52 @@ const dbPromise = open({
     );
   `);
 
+  // Income AND expense entries live here. Every entry also moves an account
+  // balance, which is what the dashboard's "Total balance" adds up.
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS transactions (
+      transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      account_id INTEGER,
+      type TEXT NOT NULL CHECK (type IN ('income', 'expense')),
+      category TEXT NOT NULL,
+      amount REAL NOT NULL CHECK (amount > 0),
+      note TEXT,
+      transaction_date TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+      FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE SET NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_transactions_user_date
+      ON transactions (user_id, transaction_date);
+
+    CREATE TABLE IF NOT EXISTS debts (
+      debt_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      direction TEXT NOT NULL CHECK (direction IN ('owed_to_you', 'you_owe')),
+      person TEXT NOT NULL,
+      note TEXT,
+      amount REAL NOT NULL CHECK (amount > 0),
+      paid INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    );
+  `);
+
+  // One-time move of rows saved by the old expenses table into transactions
+  const [{ n: moved }, { n: old }] = [
+    await db.get('SELECT COUNT(*) AS n FROM transactions'),
+    await db.get('SELECT COUNT(*) AS n FROM expenses'),
+  ];
+  if (moved === 0 && old > 0) {
+    await db.exec(`
+      INSERT INTO transactions (user_id, account_id, type, category, amount, note, transaction_date, created_at)
+      SELECT user_id, account_id, 'expense', category, amount, description,
+             COALESCE(expense_date, date(created_at)), created_at
+      FROM expenses WHERE amount > 0;
+    `);
+  }
+
   console.log('SQLite database ready at:', dbPath);
   return db;
 });
@@ -90,5 +136,26 @@ const queryWrapper = async (sql, params = []) => {
 };
 
 dbPromise.query = queryWrapper;
+
+// Run several statements as ONE all-or-nothing unit. The app shares a single
+// SQLite connection, so units are queued to stop other requests slipping
+// statements into the middle of a BEGIN/COMMIT.
+let txQueue = Promise.resolve();
+dbPromise.withTransaction = (work) => {
+  const run = txQueue.then(async () => {
+    const db = await dbPromise;
+    await db.exec('BEGIN');
+    try {
+      const result = await work(db);
+      await db.exec('COMMIT');
+      return result;
+    } catch (err) {
+      await db.exec('ROLLBACK').catch(() => {});
+      throw err;
+    }
+  });
+  txQueue = run.catch(() => {});
+  return run;
+};
 
 module.exports = dbPromise;

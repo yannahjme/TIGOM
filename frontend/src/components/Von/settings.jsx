@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
+import { notifyDataChanged } from "../../lib/api";
 
 const API_BASE = "http://localhost:3001";
 
@@ -136,6 +137,7 @@ export default function Settings() {
       );
       if (!ok) return fail(data.message || "Could not save.");
       localStorage.setItem(settingsKey(), JSON.stringify(data));
+      setPrefs((prev) => ({ ...prev, ...data }));
     } catch {
       return fail("Cannot reach the server. Make sure the backend is running.");
     }
@@ -147,6 +149,8 @@ export default function Settings() {
         JSON.stringify({ ...getStoredUser(), school: prefs.school })
       );
     }
+    // Dashboard, Add Expense and Budget pages reload with the new values
+    notifyDataChanged();
     succeed(message);
   };
 
@@ -331,6 +335,9 @@ export default function Settings() {
               <option value="monthly">Monthly</option>
             </select>
           </label>
+          <p className="text-sm text-gray-500">
+            These appear on your Dashboard, Add Expense and Budget pages.
+          </p>
           <Field
             label="Budget limit (₱)"
             type="number"
