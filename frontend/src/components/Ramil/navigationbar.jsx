@@ -132,7 +132,7 @@ export default function NavigationBar() {
                       type="button"
                       disabled
                       title="Route not connected yet"
-                      className="flex items-center justify-between w-full px-4 py-3 rounded-xl text-gray-400 cursor-not-allowed text-left text-sm"
+                      className="flex items-center justify-between w-full px-4 py-3 rounded-xl text-gray-400 cursor-not-allowed text-left text-[15px]"
                     >
                       <span className="flex items-center gap-3">
                         <Icon size={20} />
@@ -151,15 +151,22 @@ export default function NavigationBar() {
                   <NavLink
                     to={item.path}
                     className={({ isActive }) =>
-                      `flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium transition ${
+                      `flex items-center gap-3 w-full px-4 py-3 rounded-xl text-[15px] font-medium tracking-[-0.01em] transition ${
                         isActive
-                          ? "bg-green-100 text-green-800 font-semibold"
-                          : "hover:bg-green-50 text-gray-700"
+                          ? "bg-green-100 text-white font-semibold"
+                          : "text-gray-800 hover:bg-green-50 hover:text-gray-950"
                       }`
                     }
                   >
-                    <Icon size={20} />
-                    {item.name}
+                    {({ isActive }) => (
+                      <>
+                        <Icon
+                          size={20}
+                          className={isActive ? "text-white shrink-0" : "text-green-800 shrink-0"}
+                        />
+                        <span className="truncate">{item.name}</span>
+                      </>
+                    )}
                   </NavLink>
                 </li>
               );
@@ -184,17 +191,17 @@ export default function NavigationBar() {
           </div>
 
           <div className="min-w-0">
-            <h3 className="font-semibold text-gray-900 truncate">
+            <h3 className="font-semibold text-base text-gray-900 truncate">
               {displayName}
             </h3>
-            <p className="text-sm text-gray-500 truncate">{displayEmail}</p>
+            <p className="text-sm text-gray-600 truncate">{displayEmail}</p>
           </div>
         </div>
 
         <button
           type="button"
           onClick={handleLogout}
-          className="flex items-center gap-4 text-gray-700 hover:text-red-600 font-medium cursor-pointer"
+          className="flex items-center gap-4 text-gray-800 hover:text-red-600 font-medium text-[15px] cursor-pointer"
         >
           <LogOut size={22} />
           Log Out
