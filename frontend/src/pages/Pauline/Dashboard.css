@@ -1,3 +1,8 @@
+/* Stretch the app sidebar to match full Dashboard height so it never cuts off when scrolling */
+div:has(> main > .dashboard) > aside {
+  align-self: stretch;
+}
+
 .dashboard {
   --bg: #f7f8f5;
   --surface: #ffffff;
