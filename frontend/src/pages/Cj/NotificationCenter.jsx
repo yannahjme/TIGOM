@@ -184,7 +184,7 @@ function NotificationIcon({ type }) {
  * NotificationCenter
  *
  * Props:
- * - onClose: optional callback when the close button is clicked
+ * - onClose: optional callback when the close button, backdrop, or Escape is triggered
  * - onViewAll: optional callback for the "View all notifications" link
  * - notifications: optional array of notification objects
  */
@@ -200,6 +200,17 @@ export default function NotificationCenter({
   const [readIds, setReadIds] = useState(() => loadRead(userId));
   const [loading, setLoading] = useState(!override && Boolean(userId));
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!onClose) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
 
   const load = useCallback(async () => {
     if (override || !userId) return;

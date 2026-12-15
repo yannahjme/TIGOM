@@ -5,7 +5,6 @@ import {
   Home,
   User,
   Users,
-  Bell,
   PlusCircle,
   Tag,
   FileText,
@@ -21,7 +20,6 @@ const menuItems = [
   { name: "Dashboard", path: "/dashboard", icon: Home, ready: true },
   { name: "Profile", path: "/profile", icon: User, ready: true },
   { name: "Account Overview", path: "/account-overview", icon: Users, ready: true },
-  { name: "Notifications", path: "/notifications", icon: Bell, ready: true },
   { name: "Add Expense", path: "/add-expense", icon: PlusCircle, ready: true },
   { name: "Categories", path: "/categories", icon: Tag, ready: true },
   { name: "Transaction History", path: "/transactions", icon: FileText, ready: true },
@@ -32,36 +30,49 @@ const menuItems = [
   { name: "Settings", path: "/settings", icon: Settings, ready: true },
 ];
 
-export default function NavigationBar() {
-  const navigate = useNavigate();
-
-  let currentUser = null;
+function readStoredUser() {
   try {
     const raw =
       localStorage.getItem("tigomUser") || sessionStorage.getItem("tigomUser");
-    currentUser = raw ? JSON.parse(raw) : null;
+    return raw ? JSON.parse(raw) : null;
   } catch {
-    currentUser = null;
+    return null;
   }
+}
 
+export default function NavigationBar() {
+  const navigate = useNavigate();
+  const [currentUser, setCurrentUser] = useState(() => readStoredUser());
   const userId = currentUser?.id || currentUser?.user_id;
   const [totalBalance, setTotalBalance] = useState(null);
 
-  // Sidebar balance = the Dashboard's total balance, refreshed on any change
-  const loadBalance = useCallback(async () => {
-    if (!userId) return setTotalBalance(null);
+  const syncUserAndBalance = useCallback(async () => {
+    const latestUser = readStoredUser();
+    setCurrentUser(latestUser);
+
+    const activeId = latestUser?.id || latestUser?.user_id;
+    if (!activeId) {
+      setTotalBalance(null);
+      return;
+    }
+
     try {
-      const data = await api(`/api/dashboard/${userId}`);
+      const data = await api(`/api/dashboard/${activeId}`);
       setTotalBalance(Number(data.total_balance) || 0);
     } catch {
       setTotalBalance(null);
     }
-  }, [userId]);
+  }, []);
 
   useEffect(() => {
-    loadBalance();
-    return onDataChanged(loadBalance);
-  }, [loadBalance]);
+    syncUserAndBalance();
+    const unsubscribe = onDataChanged(syncUserAndBalance);
+    window.addEventListener("storage", syncUserAndBalance);
+    return () => {
+      unsubscribe();
+      window.removeEventListener("storage", syncUserAndBalance);
+    };
+  }, [syncUserAndBalance, userId]);
 
   const displayName =
     currentUser?.full_name ||
@@ -69,6 +80,7 @@ export default function NavigationBar() {
     currentUser?.name ||
     "Guest";
   const displayEmail = currentUser?.email || "";
+  const avatarUrl = currentUser?.avatar || currentUser?.avatar_url || "";
   const initials = displayName.trim().charAt(0).toUpperCase() || "G";
 
   const handleLogout = () => {
@@ -159,8 +171,16 @@ export default function NavigationBar() {
       {/* Bottom User Section */}
       <div className="border-t p-6 shrink-0">
         <div className="flex items-center gap-4 mb-6">
-          <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center font-bold text-green-700 shrink-0">
-            {initials}
+          <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center font-bold text-green-700 shrink-0 overflow-hidden">
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt={displayName}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              initials
+            )}
           </div>
 
           <div className="min-w-0">
