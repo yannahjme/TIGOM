@@ -4,6 +4,7 @@ import BalanceOverview from "../../components/Pauline/BalanceOverview";
 import SpendingSummary from "../../components/Pauline/SpendingSummary";
 import BudgetSavings from "../../components/Pauline/BudgetSavings";
 import FinancialAlerts from "../../components/Pauline/FinancialAlerts";
+import RecentExpenses from "../../components/Pauline/RecentExpenses";
 import {
   getAlerts,
   getBudgetProgress,
@@ -21,6 +22,7 @@ const EMPTY_DATA = {
   transactions: [],
   budget: { limit: 0, period: "weekly" },
   savings: { target: 0, saved: 0 },
+  nickname: "",
   budgetAlerts: true,
   impulseReminders: true,
   wishlistWaitingCount: 0,
@@ -46,6 +48,7 @@ function getLocalTransactions() {
       id: `local-${t.id}`,
       type: t.type === "income" ? "income" : "expense",
       category: t.category || "Other",
+      note: t.note || "",
       amount: Number(t.amount || 0),
       date: t.date,
     }));
@@ -118,6 +121,7 @@ export default function Dashboard({ data: propData }) {
               id: e.expense_id,
               type: "expense",
               category: e.category,
+              note: e.description || "",
               amount: Number(e.amount || 0),
               date: e.expense_date || e.created_at,
             }))
@@ -153,6 +157,7 @@ export default function Dashboard({ data: propData }) {
           target: Number(settings.savingsTarget || 0),
           saved: savedAmount,
         },
+        nickname: settings.nickname || "",
         budgetAlerts: settings.budgetAlerts ?? true,
         impulseReminders: settings.impulseReminders ?? true,
         wishlistWaitingCount,
@@ -179,6 +184,14 @@ export default function Dashboard({ data: propData }) {
   const budgetProgress = getBudgetProgress(transactions, budget);
   const savingsProgress = getSavingsProgress(savings);
 
+  const recentExpenses = transactions
+    .filter((t) => t.type === "expense")
+    .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
+    .slice(0, 5);
+
+  const displayName =
+    active.nickname || user?.full_name || user?.fullname || user?.name || "";
+
   const alerts = [
     ...(active.budgetAlerts !== false ? getAlerts(budgetProgress.percent) : []),
     ...(active.impulseReminders && active.wishlistWaitingCount > 0
@@ -197,11 +210,20 @@ export default function Dashboard({ data: propData }) {
     <div className="dashboard">
       <div className="dashboard-shell">
         <header className="dashboard-header">
-          <p className="dashboard-brand">Overview</p>
-          <h1>Dashboard</h1>
-          <p className="dashboard-subtitle">
-            Track your balance, spending, budget, and alerts at a glance.
-          </p>
+          <div>
+            <p className="dashboard-brand">Overview</p>
+            <h1>Dashboard</h1>
+            <p className="dashboard-subtitle">
+              {displayName
+                ? `Welcome back, ${displayName}. Here's your spending and budget overview.`
+                : "Track your balance, spending, budget, and alerts at a glance."}
+            </p>
+          </div>
+
+          {/* connected from App.js /add-expense (Ramil's addexpense.jsx) */}
+          <Link to="/add-expense" className="btn-primary">
+            + Add Expense
+          </Link>
         </header>
 
         {!propData && !userId && (
@@ -240,6 +262,7 @@ export default function Dashboard({ data: propData }) {
                 onPeriodChange={setPeriod}
               />
               <FinancialAlerts alerts={alerts} />
+              <RecentExpenses expenses={recentExpenses} />
             </div>
           </div>
         )}

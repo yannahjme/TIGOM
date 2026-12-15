@@ -5,10 +5,14 @@ export default function BalanceOverview({ total, accounts }) {
   return (
     <section className="card" aria-labelledby="balance-heading">
       <div className="balance-top">
-        <h2 id="balance-heading" className="card-label">Total balance</h2>
-        <span className="balance-count">
-          {accounts.length} {accounts.length === 1 ? "account" : "accounts"}
-        </span>
+        <div className="balance-heading-group">
+          <h2 id="balance-heading" className="card-label">Total balance</h2>
+          <span className="balance-count">
+            {accounts.length} {accounts.length === 1 ? "account" : "accounts"}
+          </span>
+        </div>
+        {/* connected from App.js /account-overview (Ramil's accountoverview.jsx) */}
+        <Link to="/account-overview" className="link">Manage</Link>
       </div>
 
       <p className="balance-total">{formatPeso(total)}</p>

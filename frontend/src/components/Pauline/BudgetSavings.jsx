@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { formatPeso } from "./dashboardCalc";
 
 const BUDGET_STATUS = {
@@ -41,7 +42,11 @@ export default function BudgetSavings({
 
   return (
     <section className="card" aria-labelledby="goals-heading">
-      <h2 id="goals-heading" className="card-label">Budget &amp; savings</h2>
+      <div className="card-head">
+        <h2 id="goals-heading" className="card-label">Budget &amp; savings</h2>
+        {/* connected from App.js /settings (Von's settings.jsx) */}
+        <Link to="/settings" className="link">Edit limits</Link>
+      </div>
 
       <div className="goals-list">
         <div className="goal">

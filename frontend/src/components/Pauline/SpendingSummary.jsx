@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { formatPeso } from "./dashboardCalc";
 
 const PERIODS = [
@@ -33,9 +34,13 @@ export default function SpendingSummary({ spent, period, onPeriodChange }) {
 
       <div className="spending-body">
         <p className="spending-total">{formatPeso(spent)}</p>
-        <p className="muted">
-          {spent === 0 ? `No spending this ${label} yet.` : `Spent this ${label}`}
-        </p>
+        <div className="spending-foot">
+          <p className="muted">
+            {spent === 0 ? `No spending this ${label} yet.` : `Spent this ${label}`}
+          </p>
+          {/* connected from App.js /analytics (Von's analytics.jsx) */}
+          <Link to="/analytics" className="link">Analytics</Link>
+        </div>
       </div>
     </section>
   );
