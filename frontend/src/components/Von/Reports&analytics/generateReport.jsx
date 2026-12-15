@@ -3,7 +3,6 @@ import { Download, Share2 } from "lucide-react";
 import { formatPeso } from "../../Pauline/dashboardCalc";
 import { uuidv4 } from "../../../utils/uuid";
 
-// Quote every cell and stop spreadsheet apps from running it as a formula
 const csvCell = (value) => {
   const text = String(value ?? "");
   const safe = /^[=+\-@]/.test(text) ? `'${text}` : text;
