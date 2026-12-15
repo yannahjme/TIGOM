@@ -118,61 +118,61 @@ export default function Signup() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#eaf4fa]">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#eaf4fa]">
       {/* LEFT SECTION */}
-      <div className="tigom-dark-panel w-1/2 bg-[#0d2e4f] relative overflow-hidden text-[#f5faff] p-16 flex flex-col justify-between">
+      <div className="tigom-dark-panel w-full lg:w-1/2 bg-[#0d2e4f] relative overflow-hidden text-[#f5faff] p-8 lg:p-10 flex flex-col justify-center gap-7">
         {/* Circle Background */}
-        <div className="absolute -top-28 -right-28 w-[500px] h-[500px] rounded-full bg-[#16487a] opacity-55"></div>
+        <div className="absolute -top-28 -right-28 w-[420px] h-[420px] rounded-full bg-[#16487a] opacity-55"></div>
 
         <div className="relative z-10">
           {/* Logo */}
-          <div className="flex items-center gap-4 mb-20">
+          <div className="flex items-center gap-3 mb-6 lg:mb-8">
             <TigomLogoMark />
 
-            <h1 className="text-4xl font-bold text-[#f5faff]">
+            <h1 className="text-3xl font-bold text-[#f5faff]">
               TIGOM
             </h1>
           </div>
 
           {/* Heading */}
-          <h2 className="text-6xl font-bold leading-tight max-w-xl text-[#f5faff]">
+          <h2 className="text-3xl lg:text-4xl font-bold leading-tight max-w-lg text-[#f5faff]">
             Start tracking your allowance today.
           </h2>
 
-          <p className="mt-8 text-xl text-[#eaf4fa]/90 leading-relaxed max-w-lg">
+          <p className="mt-3 lg:mt-4 text-sm lg:text-base text-[#eaf4fa]/90 leading-relaxed max-w-md">
             Create an account and begin managing
             your allowance, expenses, debt,
             and savings goals.
           </p>
 
           {/* Steps */}
-          <div className="mt-16 space-y-6">
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-[#f5faff] text-[#0d2e4f] font-bold flex items-center justify-center">
+          <div className="mt-6 lg:mt-8 space-y-3">
+            <div className="flex items-center gap-3.5">
+              <div className="w-8 h-8 rounded-full bg-[#f5faff] text-[#0d2e4f] text-sm font-bold flex items-center justify-center shrink-0">
                 1
               </div>
 
-              <span className="font-bold text-xl text-[#f5faff]">
+              <span className="font-bold text-base text-[#f5faff]">
                 Create Account
               </span>
             </div>
 
-            <div className="flex items-center gap-4 opacity-75">
-              <div className="w-10 h-10 rounded-full border border-[#f5faff] text-[#f5faff] flex items-center justify-center">
+            <div className="flex items-center gap-3.5 opacity-80">
+              <div className="w-8 h-8 rounded-full border border-[#f5faff] text-[#f5faff] text-sm flex items-center justify-center shrink-0">
                 2
               </div>
 
-              <span className="text-xl text-[#eaf4fa]">
+              <span className="text-base text-[#eaf4fa]">
                 Log In
               </span>
             </div>
 
-            <div className="flex items-center gap-4 opacity-75">
-              <div className="w-10 h-10 rounded-full border border-[#f5faff] text-[#f5faff] flex items-center justify-center">
+            <div className="flex items-center gap-3.5 opacity-80">
+              <div className="w-8 h-8 rounded-full border border-[#f5faff] text-[#f5faff] text-sm flex items-center justify-center shrink-0">
                 3
               </div>
 
-              <span className="text-xl text-[#eaf4fa]">
+              <span className="text-base text-[#eaf4fa]">
                 Set Up Profile
               </span>
             </div>
@@ -184,10 +184,10 @@ export default function Signup() {
           <img
             src="https://images.unsplash.com/photo-1554224155-6726b3ff858f"
             alt="Budget Planning"
-            className="w-full h-[280px] object-cover rounded-3xl"
+            className="w-full h-[170px] lg:h-[195px] object-cover rounded-2xl"
           />
 
-          <p className="mt-4 text-[#eaf4fa]/90">
+          <p className="mt-3 text-sm text-[#eaf4fa]/90">
             Secure on your device. Export or remove
             your data whenever you want.
           </p>
@@ -195,31 +195,39 @@ export default function Signup() {
       </div>
 
       {/* RIGHT SECTION */}
-      <div className="w-1/2 flex items-center justify-center p-8">
-        <div className="w-[550px] bg-[#f5faff] border border-[#cce2f0] rounded-3xl p-10 shadow-xs">
-          <p className="uppercase tracking-[4px] text-[#16487a] font-semibold text-sm">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-5 sm:p-8">
+        <div className="w-full max-w-[480px] bg-[#f5faff] border border-[#cce2f0] rounded-3xl p-6 sm:p-8 shadow-xs">
+          <div className="flex items-center gap-3 mb-4 lg:hidden">
+            <TigomLogoMark />
+            <span className="text-2xl font-bold text-[#0d2e4f]">TIGOM</span>
+          </div>
+
+          <p className="uppercase tracking-[3px] text-[#16487a] font-bold text-xs">
             Step 1 of 3
           </p>
 
-          <h1 className="text-5xl font-bold text-[#0d2e4f] mt-4 mb-3">
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#0d2e4f] mt-2 mb-1.5">
             Create Account
           </h1>
 
-          <p className="text-[#486b8a] text-lg mb-8">
+          <p className="text-[#486b8a] text-sm sm:text-base mb-5">
             Join TIGOM and start your financial
             tracking journey today.
           </p>
 
           {error && (
-            <div className="bg-[#fef2f2] border border-[#fecaca] text-[#b91c1c] p-4 rounded-2xl mb-6 font-medium">
+            <div
+              role="alert"
+              className="bg-[#fef2f2] border border-[#fecaca] text-[#b91c1c] p-3.5 rounded-2xl mb-4 font-medium text-sm"
+            >
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit}>
             {/* Full Name */}
-            <div className="mb-5">
-              <label className="block font-semibold text-[#0d2e4f] mb-2">
+            <div className="mb-3.5">
+              <label className="block font-semibold text-[#0d2e4f] mb-1.5 text-sm">
                 Full Name
               </label>
 
@@ -229,13 +237,13 @@ export default function Signup() {
                 value={formData.fullname}
                 onChange={handleChange}
                 placeholder="John Doe"
-                className="w-full border border-[#cce2f0] bg-[#f5faff] text-[#0d2e4f] rounded-2xl p-4 focus:ring-2 focus:ring-[#2fd3a0] outline-none"
+                className="w-full border border-[#cce2f0] bg-[#f5faff] text-[#0d2e4f] rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2fd3a0] outline-none"
               />
             </div>
 
             {/* Email */}
-            <div className="mb-5">
-              <label className="block font-semibold text-[#0d2e4f] mb-2">
+            <div className="mb-3.5">
+              <label className="block font-semibold text-[#0d2e4f] mb-1.5 text-sm">
                 Email
               </label>
 
@@ -245,13 +253,13 @@ export default function Signup() {
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="john@email.com"
-                className="w-full border border-[#cce2f0] bg-[#f5faff] text-[#0d2e4f] rounded-2xl p-4 focus:ring-2 focus:ring-[#2fd3a0] outline-none"
+                className="w-full border border-[#cce2f0] bg-[#f5faff] text-[#0d2e4f] rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2fd3a0] outline-none"
               />
             </div>
 
             {/* Password */}
-            <div className="mb-5">
-              <label className="block font-semibold text-[#0d2e4f] mb-2">
+            <div className="mb-3.5">
+              <label className="block font-semibold text-[#0d2e4f] mb-1.5 text-sm">
                 Password
               </label>
 
@@ -261,13 +269,13 @@ export default function Signup() {
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="Minimum 6 characters"
-                className="w-full border border-[#cce2f0] bg-[#f5faff] text-[#0d2e4f] rounded-2xl p-4 focus:ring-2 focus:ring-[#2fd3a0] outline-none"
+                className="w-full border border-[#cce2f0] bg-[#f5faff] text-[#0d2e4f] rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2fd3a0] outline-none"
               />
             </div>
 
             {/* Confirm Password */}
-            <div className="mb-6">
-              <label className="block font-semibold text-[#0d2e4f] mb-2">
+            <div className="mb-5">
+              <label className="block font-semibold text-[#0d2e4f] mb-1.5 text-sm">
                 Confirm Password
               </label>
 
@@ -277,7 +285,7 @@ export default function Signup() {
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 placeholder="Re-enter password"
-                className="w-full border border-[#cce2f0] bg-[#f5faff] text-[#0d2e4f] rounded-2xl p-4 focus:ring-2 focus:ring-[#2fd3a0] outline-none"
+                className="w-full border border-[#cce2f0] bg-[#f5faff] text-[#0d2e4f] rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2fd3a0] outline-none"
               />
             </div>
 
@@ -285,29 +293,29 @@ export default function Signup() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#2fd3a0] hover:bg-[#24c090] disabled:opacity-60 transition text-[#0d2e4f] py-4 rounded-2xl font-bold text-xl"
+              className="w-full bg-[#2fd3a0] hover:bg-[#24c090] disabled:opacity-60 transition text-[#0d2e4f] py-3 rounded-xl font-bold text-base cursor-pointer"
             >
               {loading ? "Creating Account..." : "Create Account →"}
             </button>
           </form>
 
           {/* LOGIN SECTION */}
-          <div className="text-center mt-8">
-            <p className="text-[#486b8a] mb-4">
+          <div className="text-center mt-4">
+            <p className="text-[#486b8a] mb-2 text-sm">
               Already have an account?
             </p>
 
             <button
               type="button"
               onClick={() => navigate("/login")}
-              className="w-full bg-[#e1eff8] border-2 border-[#16487a] text-[#0d2e4f] hover:bg-[#d6f7ec] transition font-semibold py-4 rounded-2xl"
+              className="w-full bg-[#e1eff8] border-2 border-[#16487a] text-[#0d2e4f] hover:bg-[#d6f7ec] transition font-semibold py-2.5 rounded-xl cursor-pointer text-sm"
             >
               Log In
             </button>
           </div>
 
           {/* Footer */}
-          <p className="text-center text-sm text-[#486b8a] mt-10 leading-relaxed">
+          <p className="text-center text-xs text-[#486b8a] mt-4 leading-relaxed">
             By creating an account, you agree to use
             TIGOM responsibly. Your account is saved
             to the TIGOM SQLite database.

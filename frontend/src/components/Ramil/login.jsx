@@ -136,28 +136,28 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#eaf4fa]">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#eaf4fa]">
       {/* LEFT SECTION */}
-      <div className="tigom-dark-panel w-1/2 bg-[#0d2e4f] relative overflow-hidden text-[#f5faff] p-16 flex flex-col justify-between">
+      <div className="tigom-dark-panel w-full lg:w-1/2 bg-[#0d2e4f] relative overflow-hidden text-[#f5faff] p-8 lg:p-10 flex flex-col justify-center gap-7">
         {/* Circle Background */}
-        <div className="absolute -top-28 -right-28 w-[500px] h-[500px] rounded-full bg-[#16487a] opacity-55"></div>
+        <div className="absolute -top-28 -right-28 w-[420px] h-[420px] rounded-full bg-[#16487a] opacity-55"></div>
 
         <div className="relative z-10">
           {/* Logo */}
-          <div className="flex items-center gap-4 mb-20">
+          <div className="flex items-center gap-3 mb-6 lg:mb-8">
             <TigomLogoMark />
 
-            <h1 className="text-4xl font-bold text-[#f5faff]">
+            <h1 className="text-3xl font-bold text-[#f5faff]">
               TIGOM
             </h1>
           </div>
 
           {/* Heading */}
-          <h2 className="text-6xl font-bold leading-tight max-w-xl text-[#f5faff]">
+          <h2 className="text-3xl lg:text-4xl font-bold leading-tight max-w-lg text-[#f5faff]">
             Know where your allowance goes.
           </h2>
 
-          <p className="mt-8 text-xl text-[#eaf4fa]/90 leading-relaxed max-w-lg">
+          <p className="mt-3 lg:mt-4 text-sm lg:text-base text-[#eaf4fa]/90 leading-relaxed max-w-md">
             A simple tracker for allowance, expenses,
             debt, and savings. Perfect for students
             who want to avoid running out of money
@@ -165,33 +165,33 @@ export default function Login() {
           </p>
 
           {/* Steps */}
-          <div className="mt-16 space-y-6">
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-[#2fd3a0] text-[#0d2e4f] flex items-center justify-center font-bold">
+          <div className="mt-6 lg:mt-8 space-y-3">
+            <div className="flex items-center gap-3.5">
+              <div className="w-8 h-8 rounded-full bg-[#2fd3a0] text-[#0d2e4f] flex items-center justify-center text-sm font-bold shrink-0">
                 ✓
               </div>
 
-              <span className="font-semibold text-xl text-[#f5faff]">
+              <span className="font-semibold text-base text-[#f5faff]">
                 Create Account
               </span>
             </div>
 
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-[#f5faff] text-[#0d2e4f] flex items-center justify-center font-bold">
+            <div className="flex items-center gap-3.5">
+              <div className="w-8 h-8 rounded-full bg-[#f5faff] text-[#0d2e4f] flex items-center justify-center text-sm font-bold shrink-0">
                 2
               </div>
 
-              <span className="text-xl font-bold text-[#f5faff]">
+              <span className="text-base font-bold text-[#f5faff]">
                 Log In
               </span>
             </div>
 
-            <div className="flex items-center gap-4 opacity-75">
-              <div className="w-10 h-10 rounded-full border border-[#f5faff] text-[#f5faff] flex items-center justify-center">
+            <div className="flex items-center gap-3.5 opacity-80">
+              <div className="w-8 h-8 rounded-full border border-[#f5faff] text-[#f5faff] flex items-center justify-center text-sm shrink-0">
                 3
               </div>
 
-              <span className="text-xl text-[#eaf4fa]">
+              <span className="text-base text-[#eaf4fa]">
                 Set Up Profile
               </span>
             </div>
@@ -203,10 +203,10 @@ export default function Login() {
           <img
             src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c"
             alt="Budget"
-            className="w-full h-[280px] object-cover rounded-3xl"
+            className="w-full h-[170px] lg:h-[195px] object-cover rounded-2xl"
           />
 
-          <p className="mt-4 text-[#eaf4fa]/90">
+          <p className="mt-3 text-sm text-[#eaf4fa]/90">
             Safe on your device. Export or remove your
             data anytime.
           </p>
@@ -214,34 +214,42 @@ export default function Login() {
       </div>
 
       {/* RIGHT SECTION */}
-      <div className="w-1/2 flex items-center justify-center p-8">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-5 sm:p-8">
         <form
           onSubmit={handleSubmit}
-          className="w-[550px] bg-[#f5faff] border border-[#cce2f0] rounded-3xl p-10 shadow-xs"
+          className="w-full max-w-[480px] bg-[#f5faff] border border-[#cce2f0] rounded-3xl p-7 sm:p-9 shadow-xs"
         >
+          <div className="flex items-center gap-3 mb-4 lg:hidden">
+            <TigomLogoMark />
+            <span className="text-2xl font-bold text-[#0d2e4f]">TIGOM</span>
+          </div>
+
           {/* Step */}
-          <p className="uppercase tracking-[4px] text-[#16487a] font-semibold text-sm">
+          <p className="uppercase tracking-[3px] text-[#16487a] font-bold text-xs">
             Step 2 of 3
           </p>
 
           {/* Title */}
-          <h1 className="text-5xl font-bold text-[#0d2e4f] mt-4 mb-3">
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#0d2e4f] mt-2 mb-1.5">
             Log In to TIGOM
           </h1>
 
-          <p className="text-[#486b8a] text-lg mb-8">
+          <p className="text-[#486b8a] text-sm sm:text-base mb-6">
             Welcome back. Your dashboard is ready.
           </p>
 
           {error && (
-            <div className="bg-[#fef2f2] border border-[#fecaca] text-[#b91c1c] p-4 rounded-2xl mb-6 font-medium">
+            <div
+              role="alert"
+              className="bg-[#fef2f2] border border-[#fecaca] text-[#b91c1c] p-3.5 rounded-2xl mb-5 font-medium text-sm"
+            >
               {error}
             </div>
           )}
 
           {/* Email */}
-          <div className="mb-6">
-            <label className="block font-semibold text-[#0d2e4f] mb-2">
+          <div className="mb-5">
+            <label className="block font-semibold text-[#0d2e4f] mb-1.5 text-sm">
               Email
             </label>
 
@@ -252,13 +260,13 @@ export default function Login() {
               value={formData.email}
               onChange={handleChange}
               required
-              className="w-full border border-[#cce2f0] bg-[#f5faff] text-[#0d2e4f] rounded-2xl p-4 outline-none focus:ring-2 focus:ring-[#2fd3a0]"
+              className="w-full border border-[#cce2f0] bg-[#f5faff] text-[#0d2e4f] rounded-xl px-3.5 py-3 text-sm outline-none focus:ring-2 focus:ring-[#2fd3a0]"
             />
           </div>
 
           {/* Password */}
           <div className="mb-4">
-            <label className="block font-semibold text-[#0d2e4f] mb-2">
+            <label className="block font-semibold text-[#0d2e4f] mb-1.5 text-sm">
               Password
             </label>
 
@@ -274,15 +282,16 @@ export default function Login() {
                 value={formData.password}
                 onChange={handleChange}
                 required
-                className="w-full border border-[#cce2f0] bg-[#f5faff] text-[#0d2e4f] rounded-2xl p-4 outline-none focus:ring-2 focus:ring-[#2fd3a0]"
+                className="w-full border border-[#cce2f0] bg-[#f5faff] text-[#0d2e4f] rounded-xl px-3.5 py-3 pr-11 text-sm outline-none focus:ring-2 focus:ring-[#2fd3a0]"
               />
 
               <button
                 type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() =>
                   setShowPassword(!showPassword)
                 }
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#486b8a]"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 bg-transparent text-[#486b8a] cursor-pointer"
               >
                 {showPassword ? "🙈" : "👁️"}
               </button>
@@ -290,8 +299,8 @@ export default function Login() {
           </div>
 
           {/* Remember Me */}
-          <div className="flex justify-between items-center mb-8">
-            <label className="flex items-center gap-2 text-[#16487a]">
+          <div className="flex justify-between items-center mb-6 text-sm">
+            <label className="flex items-center gap-2 text-[#16487a] cursor-pointer">
               <input
                 type="checkbox"
                 name="remember"
@@ -315,42 +324,28 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#2fd3a0] hover:bg-[#24c090] disabled:opacity-60 text-[#0d2e4f] py-4 rounded-2xl text-xl font-bold transition"
+            className="w-full bg-[#2fd3a0] hover:bg-[#24c090] disabled:opacity-60 text-[#0d2e4f] py-3 rounded-xl text-base font-bold transition cursor-pointer"
           >
             {loading ? "Logging In..." : "Log In →"}
           </button>
 
           {/* SIGN UP SECTION */}
-          <div className="text-center mt-8">
-            <p className="text-[#486b8a] mb-4">
+          <div className="text-center mt-6">
+            <p className="text-[#486b8a] mb-2.5 text-sm">
               Don't have an account yet?
             </p>
 
             <button
               type="button"
               onClick={() => navigate("/signup")}
-              className="w-full bg-[#e1eff8] border-2 border-[#16487a] text-[#0d2e4f] font-semibold py-4 rounded-2xl hover:bg-[#d6f7ec] transition"
+              className="w-full bg-[#e1eff8] border-2 border-[#16487a] text-[#0d2e4f] font-semibold py-2.5 rounded-xl hover:bg-[#d6f7ec] transition cursor-pointer text-sm"
             >
               Create Account
             </button>
           </div>
 
-          {/* Already Account */}
-          <div className="text-center mt-6">
-            <p className="text-[#486b8a]">
-              Already registered?
-              <button
-                type="button"
-                onClick={() => navigate("/login")}
-                className="ml-2 text-[#0d2e4f] font-semibold hover:underline"
-              >
-                Log In
-              </button>
-            </p>
-          </div>
-
           {/* Footer */}
-          <p className="text-center text-sm text-[#486b8a] mt-10 leading-relaxed">
+          <p className="text-center text-xs text-[#486b8a] mt-6 leading-relaxed">
             Connected to TIGOM backend API. Your account
             and financial data are stored in SQLite.
           </p>

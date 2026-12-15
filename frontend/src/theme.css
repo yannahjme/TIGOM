@@ -62,8 +62,11 @@
 
   h1, h2, h3, h4 {
     font-family: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
-    color: var(--text-ocean-strong) !important;
     letter-spacing: -0.02em;
+  }
+
+  :where(h1, h2, h3, h4):not(.tigom-dark-panel):not(.tigom-dark-panel *) {
+    color: var(--text-ocean-strong) !important;
   }
 }
 
@@ -213,7 +216,7 @@ main .uppercase.text-green-700::before,
   display: none;
 }
 
-main h1,
+main h1:not(.tigom-dark-panel *),
 .dashboard h1 {
   color: var(--text-ocean-strong) !important;
   font-weight: 800;
@@ -247,23 +250,11 @@ main .bg-gray-50 {
   border: 1px solid var(--line);
 }
 
-main p,
-main span,
-main div,
-main label,
-main li,
-main h2,
-main h3,
-main h4,
-main .text-gray-900,
-main .text-gray-500 {
+main :is(p, span, div, label, li, h2, h3, h4, .text-gray-900, .text-gray-500):not(.tigom-dark-panel):not(.tigom-dark-panel *):not([role="alert"]) {
   color: var(--text-ocean) !important;
 }
 
-main p.text-gray-500,
-main span.text-gray-500,
-main div.text-gray-500,
-main label.text-gray-500 {
+main :is(p, span, div, label).text-gray-500:not(.tigom-dark-panel *) {
   color: var(--text-ocean-soft) !important;
 }
 
@@ -678,6 +669,7 @@ main .space-y-4.text-gray-800 > div {
 
 .balance-total,
 .spending-total {
+  font-family: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
   font-size: clamp(2.1rem, 3.5vw, 2.75rem);
   font-weight: 800;
   line-height: 1.1;
@@ -1242,14 +1234,14 @@ main .space-y-4.text-gray-800 > div {
   box-shadow: var(--shadow-md);
 }
 
-.min-h-screen.flex > div:last-child button.border-2.border-green-700 {
+.min-h-screen.flex > div:last-child button.border-2 {
   background-color: var(--bg-ice-card) !important;
   border-color: var(--text-ocean) !important;
   color: var(--text-ocean-strong) !important;
   font-weight: 700;
 }
 
-.min-h-screen.flex > div:last-child button.border-2.border-green-700:hover {
+.min-h-screen.flex > div:last-child button.border-2:hover {
   background-color: var(--shade-aqua-tint) !important;
   border-color: var(--shade-aqua) !important;
   color: var(--text-ocean-strong) !important;
@@ -1258,7 +1250,7 @@ main .space-y-4.text-gray-800 > div {
 /* =========================================================
    FORCE AQUA GREEN ON ALL PRIMARY ACTION BUTTONS & TOGGLES
    ========================================================= */
-main button:not([class*="border-gray"]):not([class*="border-slate"]):not([class*="border-red"]):not([class*="border-[#cce2f0]"]):not([class*="secondary"]):not([class*="ghost"]):not([class*="outline"]):not([class*="cancel"]):not([class*="reset"]):not([class*="logout"]):not([class*="export"]):not([aria-label*="Close"]):not([aria-label*="Zoom"]):not([aria-label*="Remove"]),
+main button:not([class*="border-gray"]):not([class*="border-slate"]):not([class*="border-red"]):not([class*="border-[#cce2f0]"]):not([class*="border-2"]):not([class*="secondary"]):not([class*="ghost"]):not([class*="outline"]):not([class*="cancel"]):not([class*="reset"]):not([class*="logout"]):not([class*="export"]):not([class*="hover:underline"]):not([class*="bg-transparent"]):not([role="tab"]):not([aria-label*="Close"]):not([aria-label*="Zoom"]):not([aria-label*="Remove"]):not([aria-label*="password"]),
 main a[class*="btn"]:not([class*="secondary"]):not([class*="outline"]) {
   background-color: var(--shade-aqua) !important;
   background-image: none !important;
@@ -1267,7 +1259,7 @@ main a[class*="btn"]:not([class*="secondary"]):not([class*="outline"]) {
   font-weight: 700 !important;
 }
 
-main button:not([class*="border-gray"]):not([class*="border-slate"]):not([class*="border-red"]):not([class*="border-[#cce2f0]"]):not([class*="secondary"]):not([class*="ghost"]):not([class*="outline"]):not([class*="cancel"]):not([class*="reset"]):not([class*="logout"]):not([class*="export"]):not([aria-label*="Close"]):not([aria-label*="Zoom"]):not([aria-label*="Remove"]):hover,
+main button:not([class*="border-gray"]):not([class*="border-slate"]):not([class*="border-red"]):not([class*="border-[#cce2f0]"]):not([class*="border-2"]):not([class*="secondary"]):not([class*="ghost"]):not([class*="outline"]):not([class*="cancel"]):not([class*="reset"]):not([class*="logout"]):not([class*="export"]):not([class*="hover:underline"]):not([class*="bg-transparent"]):not([role="tab"]):not([aria-label*="Close"]):not([aria-label*="Zoom"]):not([aria-label*="Remove"]):not([aria-label*="password"]):hover,
 main a[class*="btn"]:not([class*="secondary"]):not([class*="outline"]):hover {
   background-color: var(--shade-aqua-hover) !important;
   color: var(--text-ocean-strong) !important;
