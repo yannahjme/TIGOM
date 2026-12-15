@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { formatPeso, isInPeriod } from "../../Pauline/dashboardCalc";
-import { mockDashboard } from "../../Pauline/mockDashboard";
 import { getStoredUser } from "../settings";
 import { onDataChanged } from "../../../lib/api";
 import { groupByCategory, sumAmounts } from "./weeklyMonthlyReports";
@@ -23,10 +22,6 @@ const toLocalDate = (value) => {
   const parsed = new Date(str.length === 10 ? `${str}T00:00:00` : str);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
-
-const sampleExpenses = (mockDashboard?.transactions || []).filter(
-  (t) => t?.type === "expense"
-);
 
 function buildDonutBackground(categories) {
   if (!categories.length) {
@@ -52,7 +47,7 @@ export default function Analytics() {
   const userId = user?.id || user?.user_id;
 
   const [expenses, setExpenses] = useState([]);
-  const [source, setSource] = useState("loading");
+  const [source, setSource] = useState(() => (userId ? "loading" : "logged-out"));
   const [breathingKey, setBreathingKey] = useState(null);
 
   // Split bill state
@@ -72,12 +67,8 @@ export default function Analytics() {
     let cancelled = false;
 
     if (!userId) {
-      setExpenses(sampleExpenses);
-      setSource("sample");
       return;
     }
-
-    setSource("loading");
 
     const load = () =>
       fetch(`${API_BASE}/api/reports/${encodeURIComponent(userId)}`)
@@ -240,9 +231,9 @@ export default function Analytics() {
         </div>
       )}
 
-      {source === "sample" && (
+      {source === "logged-out" && (
         <div className="mb-6 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
-          Showing sample data. Log in to see your own expenses.
+          Log in to see your own expenses.
         </div>
       )}
 
