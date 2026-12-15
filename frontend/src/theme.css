@@ -1,0 +1,641 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+/* =========================================================
+   TIGOM THEME — "Forest & Peach"
+   Deep forest green + fresh mint, complemented by warm
+   coral/peach and cream (green's natural opposite on the
+   color wheel), with a touch of gold.
+   Works on top of your existing Tailwind classes — no
+   component edits needed.
+   ========================================================= */
+
+:root {
+  --forest: #0f3d2a;
+  --forest-2: #145c3b;
+  --emerald: #16a05a;
+  --mint: #d9f7e5;
+  --mint-soft: #effbf3;
+
+  --coral: #ff7a59;      /* complement of green */
+  --peach: #ffe6dc;
+  --gold: #f6c453;
+
+  --cream: #fbf8f1;
+  --ink: #10231a;
+  --muted: #5f7468;
+  --line: #e3ebe5;
+
+  --radius: 1.5rem;
+  --shadow-sm: 0 1px 2px rgba(15, 61, 42, 0.06), 0 4px 14px rgba(15, 61, 42, 0.05);
+  --shadow-md: 0 10px 30px -8px rgba(15, 61, 42, 0.18);
+  --shadow-glow: 0 10px 24px -6px rgba(22, 160, 90, 0.45);
+}
+
+/* ---------- Base (lowest priority, utilities can still override) ---------- */
+@layer base {
+  *, ::before, ::after {
+    border-color: var(--line);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+::selection {
+  background: var(--coral);
+  color: #fff;
+}
+
+/* ---------- Page background: cream with soft mint + peach glows ---------- */
+body,
+.bg-gray-50 {
+  background-color: var(--cream) !important;
+  background-image:
+    radial-gradient(900px 500px at 105% -10%, rgba(22, 160, 90, 0.10), transparent 60%),
+    radial-gradient(700px 420px at 40% 115%, rgba(255, 122, 89, 0.10), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* ---------- Sidebar ---------- */
+aside {
+  background: linear-gradient(180deg, #ffffff 0%, var(--mint-soft) 100%) !important;
+  border-right: 1px solid var(--line) !important;
+  box-shadow: 8px 0 30px -18px rgba(15, 61, 42, 0.25);
+}
+
+/* Logo tile */
+aside .bg-green-700 {
+  background: linear-gradient(135deg, var(--emerald), var(--forest-2)) !important;
+  box-shadow: var(--shadow-glow);
+}
+aside h1 {
+  color: var(--forest) !important;
+  font-weight: 800;
+}
+
+/* Total balance card -> deep forest with coral glow */
+aside .bg-gray-100.rounded-3xl {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--forest) 0%, var(--forest-2) 100%) !important;
+  box-shadow: var(--shadow-md);
+}
+aside .bg-gray-100.rounded-3xl::after {
+  content: "";
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  right: -40px;
+  top: -50px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 122, 89, 0.55), transparent 70%);
+  pointer-events: none;
+}
+aside .bg-gray-100.rounded-3xl p {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+aside .bg-gray-100.rounded-3xl h2 {
+  color: #fff !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* Nav links */
+aside nav a {
+  position: relative;
+  border-radius: 1rem !important;
+  transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+aside nav a:hover {
+  background: var(--mint) !important;
+  color: var(--forest) !important;
+  transform: translateX(4px);
+}
+aside nav a.bg-green-100 {
+  background: linear-gradient(135deg, var(--emerald), var(--forest-2)) !important;
+  color: #fff !important;
+  box-shadow: var(--shadow-glow);
+  transform: none;
+}
+aside nav a.bg-green-100::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 4px rgba(255, 122, 89, 0.25);
+}
+
+/* Sidebar avatar */
+aside .rounded-full.bg-green-100 {
+  background: linear-gradient(135deg, var(--peach), #fff) !important;
+  color: var(--coral) !important;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--coral);
+}
+
+/* Log out */
+aside button:hover {
+  color: var(--coral) !important;
+}
+
+/* ---------- Page header ---------- */
+main .uppercase.text-green-700 {
+  color: var(--emerald) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+main .uppercase.text-green-700::before {
+  content: "";
+  width: 28px;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--coral), var(--gold));
+}
+main h1 {
+  color: var(--forest) !important;
+  font-weight: 800;
+}
+
+/* ---------- Cards ---------- */
+main .bg-white.rounded-3xl,
+main .bg-white.rounded-2xl {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line) !important;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+main .bg-white.rounded-3xl:hover,
+main .bg-white.rounded-2xl:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(22, 160, 90, 0.35) !important;
+}
+
+/* Stat tiles inside cards */
+main .bg-gray-100,
+main .bg-gray-50 {
+  background: linear-gradient(160deg, var(--mint-soft), #fff) !important;
+  border: 1px solid var(--line);
+}
+
+/* Profile avatar */
+main .bg-green-100.rounded-3xl {
+  background: linear-gradient(135deg, var(--mint), var(--peach)) !important;
+  color: var(--forest) !important;
+  box-shadow: inset 0 0 0 2px #fff, var(--shadow-sm);
+}
+
+/* ---------- Buttons ---------- */
+main .bg-green-700 {
+  background: linear-gradient(135deg, var(--emerald), var(--forest-2)) !important;
+  box-shadow: var(--shadow-glow);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+main .bg-green-700:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 14px 28px -8px rgba(22, 160, 90, 0.55);
+}
+main .bg-green-700:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Outline buttons (e.g. Edit Profile) -> coral accent on hover */
+main button.border:not(.bg-green-700):hover {
+  border-color: var(--coral) !important;
+  color: var(--coral) !important;
+  background: var(--peach) !important;
+}
+
+/* ---------- Inputs ---------- */
+input,
+select,
+textarea {
+  border-radius: 0.9rem;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--emerald) !important;
+  box-shadow: 0 0 0 4px rgba(22, 160, 90, 0.18);
+}
+
+/* ---------- Checklist dots / status ---------- */
+.bg-green-50 {
+  background: var(--mint-soft) !important;
+}
+
+/* ---------- Scrollbars ---------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(22, 160, 90, 0.45) transparent;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--emerald), var(--forest-2));
+  border-radius: 99px;
+  border: 2px solid var(--cream);
+}
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- Page entrance ---------- */
+@keyframes tigom-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+main > * {
+  animation: tigom-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+main > *:nth-child(2) { animation-delay: 0.06s; }
+main > *:nth-child(3) { animation-delay: 0.12s; }
+main > *:nth-child(4) { animation-delay: 0.18s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* =========================================================
+   PART 2 — BREATHING (calm pulses + more white space)
+   ========================================================= */
+
+:root {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tigom-breathe {            /* slow inhale / exhale */
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.02); }
+}
+@keyframes tigom-float {              /* gentle drift */
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+@keyframes tigom-ring {               /* expanding soft ring */
+  0%   { box-shadow: 0 0 0 0 rgba(22, 160, 90, 0.45); opacity: 1; }
+  70%  { box-shadow: 0 0 0 14px rgba(22, 160, 90, 0); opacity: 1; }
+  100% { box-shadow: 0 0 0 0 rgba(22, 160, 90, 0); opacity: 1; }
+}
+@keyframes tigom-ring-coral {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 122, 89, 0.5); }
+  70%  { box-shadow: 0 0 0 12px rgba(255, 122, 89, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 122, 89, 0); }
+}
+@keyframes tigom-glow-bar {
+  0%, 100% { filter: brightness(1) saturate(1); }
+  50%      { filter: brightness(1.18) saturate(1.2); }
+}
+@keyframes tigom-grow-y {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+@keyframes tigom-grow-x {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes tigom-sweep {
+  from { transform: translateX(-120%); }
+  to   { transform: translateX(320%); }
+}
+@keyframes tigom-aurora {
+  0%, 100% { transform: translate(0, 0) scale(1);       opacity: 0.85; }
+  50%      { transform: translate(-18px, 14px) scale(1.18); opacity: 1; }
+}
+
+/* Primary buttons "breathe" with a soft ring */
+main .bg-green-700 {
+  position: relative;
+}
+main .bg-green-700::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: tigom-ring 3.2s ease-out infinite;
+}
+main .bg-green-700:disabled::after { animation: none; }
+
+/* Logo + total balance breathe */
+aside .bg-green-700 {
+  animation: tigom-breathe 5s ease-in-out infinite;
+}
+aside .bg-gray-100.rounded-3xl::after {
+  animation: tigom-aurora 7s ease-in-out infinite;
+}
+aside nav a.bg-green-100::after {
+  animation: tigom-ring-coral 2.6s ease-out infinite;
+}
+
+/* Stat tiles breathe, each slightly out of sync */
+main .grid > .bg-gray-100.rounded-2xl {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem !important;
+  animation: tigom-breathe 6s ease-in-out infinite;
+}
+main .grid > .bg-gray-100.rounded-2xl:nth-child(2) { animation-delay: 0.8s; }
+main .grid > .bg-gray-100.rounded-2xl:nth-child(3) { animation-delay: 1.6s; }
+main .grid > .bg-gray-100.rounded-2xl:nth-child(4) { animation-delay: 2.4s; }
+
+/* Colored accent strip on top of each tile */
+main .grid > .bg-gray-100.rounded-2xl::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--emerald), #6fe0a0);
+}
+main .grid > .bg-gray-100.rounded-2xl:nth-child(2)::before { background: linear-gradient(90deg, var(--coral), var(--gold)); }
+main .grid > .bg-gray-100.rounded-2xl:nth-child(3)::before { background: linear-gradient(90deg, var(--gold), #ffe08a); }
+main .grid > .bg-gray-100.rounded-2xl:nth-child(4)::before { background: linear-gradient(90deg, var(--forest-2), var(--emerald)); }
+
+/* ---------------------------------------------------------
+   ANALYTICS — extra breathing room + living charts
+   --------------------------------------------------------- */
+main section.bg-white.rounded-3xl {
+  padding: clamp(1.75rem, 3.2vw, 3rem) !important;
+}
+main:has(section.bg-white.rounded-3xl) {
+  padding-block: clamp(2rem, 4vw, 3.5rem) !important;
+}
+main:has(section.bg-white.rounded-3xl) > .grid {
+  gap: clamp(1.5rem, 3vw, 2.5rem) !important;
+}
+main section.bg-white.rounded-3xl h2 {
+  margin-bottom: 1.75rem !important;
+  line-height: 1.2;
+}
+main section.bg-white.rounded-3xl h3 {
+  margin-top: 2.75rem !important;
+  margin-bottom: 1.25rem !important;
+  color: var(--forest);
+}
+main section.bg-white.rounded-3xl .grid.grid-cols-2 {
+  gap: 1.25rem !important;
+}
+main section.bg-white.rounded-3xl ul.space-y-5 > * + * {
+  margin-top: 1.75rem !important;
+}
+main section.bg-white.rounded-3xl ul.flex {
+  gap: 0.75rem !important;
+}
+
+/* 7-day bars: grow from the floor, then breathe */
+main .h-32.bg-gray-100 {
+  background: linear-gradient(180deg, var(--mint-soft), var(--mint)) !important;
+  border: 0 !important;
+  border-radius: 0.9rem !important;
+}
+main .h-32 > .bg-green-700 {
+  background: linear-gradient(180deg, #4fd18a, var(--forest-2)) !important;
+  border-radius: 0.7rem 0.7rem 0 0;
+  transform-origin: bottom;
+  animation:
+    tigom-grow-y 1s var(--ease) both,
+    tigom-glow-bar 4.5s ease-in-out 1s infinite;
+}
+main ul.flex > li:nth-child(2) .bg-green-700 { animation-delay: 0.07s, 1.1s; }
+main ul.flex > li:nth-child(3) .bg-green-700 { animation-delay: 0.14s, 1.2s; }
+main ul.flex > li:nth-child(4) .bg-green-700 { animation-delay: 0.21s, 1.3s; }
+main ul.flex > li:nth-child(5) .bg-green-700 { animation-delay: 0.28s, 1.4s; }
+main ul.flex > li:nth-child(6) .bg-green-700 { animation-delay: 0.35s, 1.5s; }
+main ul.flex > li:nth-child(7) .bg-green-700 { animation-delay: 0.42s, 1.6s; }
+main .h-32 > .bg-green-700::after { display: none; }
+
+/* Category progress bars: fill in, shimmer like a slow breath */
+main .h-2.bg-gray-100 {
+  height: 0.65rem !important;
+  border: 0 !important;
+  background: var(--mint) !important;
+}
+main .h-2 > .bg-green-700 {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--emerald), #6fe0a0) !important;
+  transform-origin: left;
+  animation: tigom-grow-x 1.1s var(--ease) both;
+}
+main .h-2 > .bg-green-700::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: tigom-sweep 3.6s ease-in-out 1.2s infinite;
+}
+main .h-2 > .bg-green-700::after { display: none; }
+
+/* ---------------------------------------------------------
+   PROFILE — banner card, glowing avatar, tidy checklist
+   --------------------------------------------------------- */
+main .lg\:col-span-2.bg-white.rounded-3xl {
+  position: relative;
+  overflow: hidden;
+  padding-top: 3.25rem !important;
+}
+main .lg\:col-span-2.bg-white.rounded-3xl::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 96px;
+  background:
+    radial-gradient(220px 90px at 85% 0%, rgba(255, 122, 89, 0.35), transparent 70%),
+    radial-gradient(260px 110px at 10% 0%, rgba(111, 224, 160, 0.55), transparent 70%),
+    linear-gradient(135deg, var(--mint), var(--mint-soft));
+  z-index: 0;
+  pointer-events: none;
+}
+main .lg\:col-span-2.bg-white.rounded-3xl > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Avatar with breathing coral ring */
+main .bg-green-100.rounded-3xl {
+  position: relative;
+  animation: tigom-float 6s ease-in-out infinite;
+}
+main .bg-green-100.rounded-3xl::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 1.9rem;
+  border: 2px dashed rgba(255, 122, 89, 0.7);
+  animation: tigom-breathe 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Setup checklist -> soft rows */
+main .space-y-4.text-gray-800 > div {
+  padding: 0.85rem 1.1rem;
+  border-radius: 1rem;
+  background: var(--mint-soft);
+  border: 1px solid var(--line);
+  font-weight: 500;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+main .space-y-4.text-gray-800 > div:hover {
+  transform: translateX(5px);
+  background: var(--mint);
+  border-color: rgba(22, 160, 90, 0.4);
+}
+
+/* Quick-action cards: accent bar + arrow */
+main button.bg-white.border.rounded-2xl {
+  position: relative;
+  overflow: hidden;
+  padding: 1.75rem !important;
+}
+main button.bg-white.border.rounded-2xl::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 18%; bottom: 18%;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, var(--emerald), var(--coral));
+  transform: scaleY(0.4);
+  transition: transform 0.25s var(--ease);
+}
+main button.bg-white.border.rounded-2xl::after {
+  content: "→";
+  position: absolute;
+  right: 1.25rem; top: 1.25rem;
+  color: var(--coral);
+  font-weight: 700;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.2s ease, transform 0.25s var(--ease);
+}
+main button.bg-white.border.rounded-2xl:hover::before { transform: scaleY(1); }
+main button.bg-white.border.rounded-2xl:hover::after  { opacity: 1; transform: translateX(0); }
+
+/* ---------------------------------------------------------
+   DASHBOARD — aurora hero, dotted canvas, lively cards
+   --------------------------------------------------------- */
+body:has(.dashboard) {
+  background-image:
+    radial-gradient(rgba(22, 160, 90, 0.10) 1px, transparent 1px),
+    radial-gradient(900px 500px at 105% -10%, rgba(22, 160, 90, 0.10), transparent 60%),
+    radial-gradient(700px 420px at 30% 115%, rgba(255, 122, 89, 0.10), transparent 60%) !important;
+  background-size: 22px 22px, auto, auto !important;
+}
+.dashboard {
+  background: transparent !important;
+}
+.dashboard .dashboard__shell {
+  gap: 2rem;
+}
+.dashboard .dashboard__layout,
+.dashboard .dashboard__primary,
+.dashboard .dashboard__secondary {
+  gap: clamp(1.5rem, 2.6vw, 2.25rem) !important;
+}
+
+.dashboard .dashboard__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--emerald) !important;
+}
+.dashboard .dashboard__eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--coral), var(--gold));
+}
+.dashboard .dashboard__date {
+  background: var(--peach);
+  color: #b4462a !important;
+  padding: 0.35rem 0.9rem;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+/* All cards: softer, lifted, alive */
+.dashboard .card {
+  border-radius: 1.6rem !important;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.dashboard .card:not(.card--hero):hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Hero balance card: aurora glow that breathes */
+.dashboard .card--hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--forest) 0%, #0b2c1f 100%) !important;
+  box-shadow: 0 24px 50px -20px rgba(15, 61, 42, 0.65);
+}
+.dashboard .card--hero::before,
+.dashboard .card--hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(8px);
+}
+.dashboard .card--hero::before {
+  width: 280px; height: 280px;
+  right: -80px; top: -110px;
+  background: radial-gradient(circle, rgba(255, 122, 89, 0.55), transparent 70%);
+  animation: tigom-aurora 8s ease-in-out infinite;
+}
+.dashboard .card--hero::after {
+  width: 320px; height: 320px;
+  left: -120px; bottom: -160px;
+  background: radial-gradient(circle, rgba(111, 224, 160, 0.40), transparent 70%);
+  animation: tigom-aurora 10s ease-in-out infinite reverse;
+}
+.dashboard .card--hero > * {
+  position: relative;
+  z-index: 1;
+}
+.dashboard .balance__total {
+  background: linear-gradient(90deg, #ffffff, #bff5d4 60%, #ffd9cb);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.02em;
+  animation: tigom-breathe 6s ease-in-out infinite;
+  transform-origin: left center;
+}
+.dashboard .balance__list > li {
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  border-radius: 1rem;
+}
+.dashboard .balance__list > li:hover {
+  transform: translateX(4px);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Final: respect reduced motion for everything above too */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
