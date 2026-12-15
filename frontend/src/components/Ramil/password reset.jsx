@@ -2,14 +2,13 @@ import React, { useState } from "react";
 import { KeyRound, Mail, ShieldCheck, ArrowRight, CheckCircle2 } from "lucide-react";
 
 export default function PasswordResetFlow({ onBackToLogin }) {
-  const [step, setStep] = useState(1); // 1 = Request Code, 2 = Enter Code & New Password, 3 = Done
+  const [step, setStep] = useState(1);
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [status, setStatus] = useState({ type: "", text: "" });
   const [loading, setLoading] = useState(false);
 
-  // Step 1: Request reset code (sends notification to Admin)
   const handleRequestCode = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -34,7 +33,6 @@ export default function PasswordResetFlow({ onBackToLogin }) {
     }
   };
 
-  // Step 2: Verify code from Admin & update password
   const handleResetPassword = async (e) => {
     e.preventDefault();
     setLoading(true);
