@@ -27,6 +27,8 @@ import Settings from "./components/Von/settings";
 // Pauline & Cj Pages
 import Dashboard from "./pages/Pauline/Dashboard";
 import NotificationCenter from "./pages/Cj/NotificationCenter";
+import Transactions from "./pages/Cj/Transactions";
+import CategoryBudgetCard from "./pages/Cj/CategoryBudgetCard";
 
 function ModulePage({ title, description }) {
   const navigate = useNavigate();
@@ -210,26 +212,20 @@ function AppContent() {
           element: React.createElement(Settings),
         }),
 
-        // Remaining Sidebar Routes
+        // Cj's Pages & Remaining Sidebar Routes
+        React.createElement(Route, {
+          path: "/transactions",
+          element: React.createElement(Transactions),
+        }),
+        React.createElement(Route, {
+          path: "/budget-management",
+          element: React.createElement(CategoryBudgetCard),
+        }),
         React.createElement(Route, {
           path: "/categories",
           element: React.createElement(ModulePage, {
             title: "Categories",
             description: "Manage spending categories and limits.",
-          }),
-        }),
-        React.createElement(Route, {
-          path: "/transactions",
-          element: React.createElement(ModulePage, {
-            title: "Transaction History",
-            description: "View your past expenses and income records.",
-          }),
-        }),
-        React.createElement(Route, {
-          path: "/budget-management",
-          element: React.createElement(ModulePage, {
-            title: "Allowance & Budget",
-            description: "Manage your daily allowance and monthly budget.",
           }),
         }),
 
