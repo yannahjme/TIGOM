@@ -21,14 +21,14 @@ const menuItems = [
   { name: "Profile", path: "/profile", icon: User, ready: true },
   { name: "Account Overview", path: "/account-overview", icon: Users, ready: true },
   { name: "Notifications", path: "/notifications", icon: Bell, ready: true },
-  { name: "Add Expense", path: "/transactions", icon: PlusCircle, ready: false },
-  { name: "Categories", path: "/budget-management", icon: Tag, ready: false },
-  { name: "Transaction History", path: "/transactions", icon: FileText, ready: false },
-  { name: "Allowance & Budget", path: "/budget-management", icon: Wallet, ready: false },
-  { name: "Debt Tracker", path: "/savings", icon: HandCoins, ready: false },
-  { name: "Savings Goals", path: "/savings", icon: Goal, ready: false },
-  { name: "Analytics", path: "/analytics", icon: BarChart3, ready: false },
-  { name: "Settings", path: "/settings", icon: Settings, ready: false },
+  { name: "Add Expense", path: "/add-expense", icon: PlusCircle, ready: true },
+  { name: "Categories", path: "/categories", icon: Tag, ready: true },
+  { name: "Transaction History", path: "/transactions", icon: FileText, ready: true },
+  { name: "Allowance & Budget", path: "/budget-management", icon: Wallet, ready: true },
+  { name: "Debt Tracker", path: "/debt-tracker", icon: HandCoins, ready: true },
+  { name: "Savings Goals", path: "/savings", icon: Goal, ready: true },
+  { name: "Analytics", path: "/analytics", icon: BarChart3, ready: true },
+  { name: "Settings", path: "/settings", icon: Settings, ready: true },
 ];
 
 export default function NavigationBar() {
@@ -44,7 +44,10 @@ export default function NavigationBar() {
   }
 
   const displayName =
-    currentUser?.full_name || currentUser?.fullname || "Ramil Putrido";
+    currentUser?.full_name ||
+    currentUser?.fullname ||
+    currentUser?.name ||
+    "Ramil Putrido";
   const displayEmail = currentUser?.email || "ramil@email.com";
   const initials = displayName.trim().charAt(0).toUpperCase() || "R";
 
