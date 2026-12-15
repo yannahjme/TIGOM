@@ -6,6 +6,7 @@ import {
   getSavingsProgress,
   formatPeso,
 } from "../../components/Pauline/dashboardCalc";
+import { uuidv4 } from "../../utils/uuid";
 
 // ---- Turning real data into notifications --------------------------------
 
@@ -40,6 +41,7 @@ export function buildNotifications(dashboard, wishlist = []) {
     if (percent >= 100) {
       list.push({
         id: `budget-over-${label}-${new Date().toISOString().slice(0, 7)}`,
+        uuid: uuidv4(),
         type: "budget",
         category: "Alerts",
         title: "Over Budget",
@@ -49,6 +51,7 @@ export function buildNotifications(dashboard, wishlist = []) {
     } else if (percent >= 80) {
       list.push({
         id: `budget-near-${label}-${new Date().toISOString().slice(0, 7)}`,
+        uuid: uuidv4(),
         type: "budget",
         category: "Alerts",
         title: "Budget Reminder",
@@ -64,6 +67,7 @@ export function buildNotifications(dashboard, wishlist = []) {
   if (savings.target > 0 && savings.saved > 0) {
     list.push({
       id: `savings-${savedPercent >= 100 ? "done" : "progress"}`,
+      uuid: uuidv4(),
       type: "savings",
       category: "Updates",
       title: savedPercent >= 100 ? "Savings Goal Reached" : "Savings Goal Progress",
@@ -82,6 +86,7 @@ export function buildNotifications(dashboard, wishlist = []) {
       .forEach((i) =>
         list.push({
           id: `wish-${i.id}`,
+          uuid: i.uuid || uuidv4(),
           type: "savings",
           category: "Updates",
           title: "Wait Before You Buy",
@@ -97,6 +102,7 @@ export function buildNotifications(dashboard, wishlist = []) {
     monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
     list.push({
       id: `report-${monday.toISOString().slice(0, 10)}`,
+      uuid: uuidv4(),
       type: "feature",
       category: "Updates",
       title: "Weekly Report",
@@ -109,6 +115,7 @@ export function buildNotifications(dashboard, wishlist = []) {
   transactions.slice(0, 10).forEach((t) =>
     list.push({
       id: `tx-${t.id}`,
+      uuid: t.uuid || uuidv4(),
       type: t.type === "income" ? "allowance" : "transaction",
       category: "Alerts",
       title: t.type === "income" ? "Income Received" : "Expense Recorded",
@@ -187,7 +194,7 @@ function NotificationIcon({ type }) {
  * NotificationCenter
  *
  * Props:
- * - onClose: optional callback when the close button, backdrop, or Escape is triggered
+ * - onClose: optional callback when the close button or Escape is triggered
  * - onViewAll: optional callback for the "View all notifications" link
  * - notifications: optional array of notification objects
  */
@@ -203,6 +210,15 @@ export default function NotificationCenter({
   const [readIds, setReadIds] = useState(() => loadRead(userId));
   const [loading, setLoading] = useState(!override && Boolean(userId));
   const [error, setError] = useState("");
+
+  const tabsWithUuid = useMemo(
+    () =>
+      ["All", "Alerts", "Updates"].map((tab) => ({
+        uuid: uuidv4(),
+        label: tab,
+      })),
+    []
+  );
 
   useEffect(() => {
     if (!onClose) return undefined;
@@ -275,10 +291,44 @@ export default function NotificationCenter({
   };
 
   return (
-    <div className="notification-center__backdrop" onClick={onClose}>
+    <div
+      className="notification-center__backdrop"
+      style={{
+        position: "fixed",
+        top: "14px",
+        right: "14px",
+        bottom: "14px",
+        left: "auto",
+        zIndex: 2147483000,
+        display: "flex",
+        justifyContent: "flex-end",
+        alignItems: "stretch",
+        width: "min(410px, calc(100vw - 28px))",
+        height: "auto",
+        maxHeight: "calc(100vh - 28px)",
+        padding: 0,
+        background: "transparent",
+        pointerEvents: "none",
+      }}
+    >
       <aside
         className="notification-center"
         aria-label="Notification center"
+        style={{
+          position: "relative",
+          zIndex: 2147483001,
+          pointerEvents: "auto",
+          display: "flex",
+          flexDirection: "column",
+          width: "100%",
+          height: "100%",
+          minHeight: 0,
+          overflow: "hidden",
+          backgroundColor: "#f5faff",
+          color: "#16487a",
+          borderRight: "1px solid #cce2f0",
+          boxShadow: "0 20px 45px -12px rgba(13, 46, 79, 0.28)",
+        }}
         onClick={(event) => event.stopPropagation()}
       >
         <header className="notification-center__header">
@@ -318,19 +368,19 @@ export default function NotificationCenter({
         </header>
 
         <div className="notification-center__tabs" role="tablist" aria-label="Notification filters">
-          {["All", "Alerts", "Updates"].map((tab) => (
+          {tabsWithUuid.map((tab) => (
             <button
-              key={tab}
+              key={tab.uuid}
               type="button"
               role="tab"
-              aria-selected={activeTab === tab}
+              aria-selected={activeTab === tab.label}
               className={`notification-center__tab ${
-                activeTab === tab ? "is-active" : ""
+                activeTab === tab.label ? "is-active" : ""
               }`}
-              onClick={() => setActiveTab(tab)}
+              onClick={() => setActiveTab(tab.label)}
             >
-              {tab}
-              {tab === "All" && unreadCount > 0 && (
+              {tab.label}
+              {tab.label === "All" && unreadCount > 0 && (
                 <span className="notification-center__tab-count">
                   {unreadCount}
                 </span>
@@ -346,7 +396,7 @@ export default function NotificationCenter({
                 className={`notification-center__item ${
                   item.unread ? "is-unread" : ""
                 }`}
-                key={item.id}
+                key={item.uuid ?? item.id}
                 type="button"
                 onClick={() => markAsRead(item.id)}
                 aria-label={`${item.title}. ${item.message} ${item.time}${

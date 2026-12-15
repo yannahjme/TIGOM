@@ -3,6 +3,7 @@ import { formatPeso, isInPeriod } from "../../Pauline/dashboardCalc";
 import { getStoredUser } from "../settings";
 import { onDataChanged } from "../../../lib/api";
 import { groupByCategory, sumAmounts } from "./weeklyMonthlyReports";
+import { uuidv4 } from "../../../utils/uuid";
 
 const API_BASE = "http://localhost:3001";
 
@@ -181,6 +182,16 @@ export default function Analytics() {
   const grandTotal = safeBill * (1 + safeCharge / 100);
   const perPerson = grandTotal / safePeople;
 
+  const splitShares = useMemo(
+    () =>
+      Array.from({ length: Math.min(safePeople, 8) }, (_, idx) => ({
+        uuid: uuidv4(),
+        personNumber: idx + 1,
+        amount: perPerson,
+      })),
+    [safePeople, perPerson]
+  );
+
   const handleCopyBreakdown = async () => {
     const lines = [
       `Split Bill (${safePeople} people, ${safeCharge}% service charge)`,
@@ -216,10 +227,7 @@ export default function Analytics() {
           </p>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 border border-green-200/80 px-3.5 py-1.5 text-xs font-medium text-green-800">
-          <span>✦</span>
-          <span>Auto-generated</span>
-        </span>
+        {/* Auto-generated badge removed */}
       </div>
 
       {source === "error" && (
@@ -293,7 +301,7 @@ export default function Analytics() {
                         const pct = Math.min(100, Math.max(0, Number(c.percent) || 0));
                         return (
                           <div
-                            key={c.name}
+                            key={c.uuid ?? c.id ?? c.name}
                             className="flex items-center justify-between gap-3 text-sm"
                           >
                             <span className="inline-flex items-center gap-2 font-medium text-gray-800 truncate">
@@ -553,19 +561,19 @@ export default function Analytics() {
               </div>
 
               <ul className="divide-y divide-gray-100 text-sm mb-4">
-                {Array.from({ length: Math.min(safePeople, 8) }, (_, idx) => (
+                {splitShares.map((share) => (
                   <li
-                    key={idx}
+                    key={share.uuid}
                     className="py-2.5 flex items-center justify-between"
                   >
                     <span className="inline-flex items-center gap-2.5 text-gray-700">
                       <span className="w-5 h-5 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold flex items-center justify-center">
-                        {idx + 1}
+                        {share.personNumber}
                       </span>
-                      <span>Person {idx + 1}</span>
+                      <span>Person {share.personNumber}</span>
                     </span>
                     <span className="font-semibold text-gray-900">
-                      {formatPeso(perPerson)}
+                      {formatPeso(share.amount)}
                     </span>
                   </li>
                 ))}

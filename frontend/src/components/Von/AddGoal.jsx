@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Card, Field } from "../settings/formParts";
+import { uuidv4 } from "../../utils/uuid";
 
 const EMPTY = { name: "", target: "", saved: "", targetDate: "" };
 
@@ -11,6 +12,7 @@ export default function AddGoal({ onAdd, disabled }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const goal = {
+      uuid: uuidv4(),
       ...form,
       target: Number(form.target),
       saved: Number(form.saved),

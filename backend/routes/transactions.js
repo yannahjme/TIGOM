@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const dbPromise = require('../db');
 const { toDateOnly, toAmount, toUserId } = require('../lib');
+const { uuidv4 } = require('../utils/uuid');
 
 const SELECT_TX = `
-  SELECT transaction_id AS id, user_id, account_id, type, category, amount, note,
+  SELECT transaction_id AS id, uuid, user_id, account_id, type, category, amount, note,
          COALESCE(NULLIF(note, ''), category) AS title,
          transaction_date AS date, created_at
   FROM transactions`;
@@ -88,10 +89,11 @@ router.post('/', async (req, res) => {
       const accountId = await resolveAccount(db, userId, Number(req.body.account_id) || null);
       if (!accountId) return { status: 400, message: 'That account does not belong to you.' };
 
+      const txUuid = uuidv4();
       const result = await db.run(
-        `INSERT INTO transactions (user_id, account_id, type, category, amount, note, transaction_date)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [userId, accountId, value.type, value.category, value.amount, value.note || null, value.date]
+        `INSERT INTO transactions (uuid, user_id, account_id, type, category, amount, note, transaction_date)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [txUuid, userId, accountId, value.type, value.category, value.amount, value.note || null, value.date]
       );
       await adjustBalance(db, accountId, effect(value.type, value.amount));
 

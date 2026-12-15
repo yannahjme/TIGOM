@@ -313,7 +313,7 @@ export function CategoryList({ categories, editingId, onEdit, onDelete }) {
           const isEditing = editingId === cat.id;
           return (
             <li
-              key={cat.id}
+              key={cat.uuid ?? cat.id}
               style={
                 isEditing
                   ? {

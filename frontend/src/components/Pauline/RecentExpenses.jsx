@@ -32,7 +32,7 @@ export default function RecentExpenses({ expenses }) {
             const meta = [item.note, dateText].filter(Boolean).join(" · ");
 
             return (
-              <li key={item.id}>
+              <li key={item.uuid ?? item.id}>
                 <div className="recent-info">
                   <span className="recent-category">{item.category}</span>
                   {meta && <span className="recent-meta">{meta}</span>}

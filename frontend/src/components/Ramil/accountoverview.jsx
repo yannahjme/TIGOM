@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, getUserId, notifyDataChanged, onDataChanged } from "../../lib/api";
+import { uuidv4 } from "../../utils/uuid";
 
 const ACCOUNT_TYPES = ["Cash", "E-Wallet", "Bank", "Savings"];
 
@@ -83,6 +84,11 @@ export default function AccountOverview() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ error: false, text: "" });
 
+  const incomeSourcesWithUuid = useMemo(
+    () => INCOME_SOURCES.map((s) => ({ ...s, uuid: s.uuid || uuidv4() })),
+    []
+  );
+
   // Quick income selector state
   const [selectedSource, setSelectedSource] = useState("Allowance");
   const [incomeAmount, setIncomeAmount] = useState("");
@@ -159,6 +165,9 @@ export default function AccountOverview() {
         account_type: form.type,
         balance: form.balance === "" ? 0 : Number(form.balance),
       };
+      if (!editingId) {
+        body.uuid = uuidv4();
+      }
       if (editingId) {
         await api(`/api/accounts/${editingId}`, { method: "PUT", body });
       } else {
@@ -205,6 +214,7 @@ export default function AccountOverview() {
         const created = await api("/api/accounts", {
           method: "POST",
           body: {
+            uuid: uuidv4(),
             user_id: userId,
             account_name: "Cash",
             account_type: "Cash",
@@ -221,6 +231,7 @@ export default function AccountOverview() {
       await api("/api/transactions", {
         method: "POST",
         body: {
+          uuid: uuidv4(),
           user_id: userId,
           account_id: targetAccount.id,
           type: "income",
@@ -230,19 +241,6 @@ export default function AccountOverview() {
           description,
         },
       });
-
-      if (targetAccount?.id) {
-        const currentBal = Number(targetAccount.balance || 0);
-        await api(`/api/accounts/${targetAccount.id}`, {
-          method: "PUT",
-          body: {
-            user_id: userId,
-            account_name: targetAccount.name,
-            account_type: targetAccount.type,
-            balance: currentBal + amount,
-          },
-        });
-      }
 
       setMessage({
         error: false,
@@ -366,7 +364,7 @@ export default function AccountOverview() {
               >
                 {accounts.map((a) => (
                   <li
-                    key={a.id}
+                    key={a.uuid ?? a.id}
                     style={{ borderColor: "#cce2f0" }}
                     className="py-3.5 flex items-center justify-between gap-4"
                   >
@@ -525,13 +523,13 @@ export default function AccountOverview() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {INCOME_SOURCES.map((source) => {
+            {incomeSourcesWithUuid.map((source) => {
               const isSelected = selectedSource === source.label;
               const receivedAmount = receivedBySource[source.label] || 0;
 
               return (
                 <button
-                  key={source.id}
+                  key={source.uuid}
                   type="button"
                   onClick={() => setSelectedSource(source.label)}
                   style={
@@ -590,8 +588,8 @@ export default function AccountOverview() {
                 value={selectedSource}
                 onChange={(e) => setSelectedSource(e.target.value)}
               >
-                {INCOME_SOURCES.map((s) => (
-                  <option key={s.id} value={s.label}>
+                {incomeSourcesWithUuid.map((s) => (
+                  <option key={s.uuid} value={s.label}>
                     {s.label}
                   </option>
                 ))}
@@ -613,7 +611,7 @@ export default function AccountOverview() {
                   <option value="">Cash (auto-created)</option>
                 ) : (
                   accounts.map((a) => (
-                    <option key={a.id} value={a.id}>
+                    <option key={a.uuid ?? a.id} value={a.id}>
                       {a.name} ({a.type})
                     </option>
                   ))

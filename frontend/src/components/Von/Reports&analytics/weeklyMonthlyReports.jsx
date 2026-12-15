@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { formatPeso, isInPeriod } from "../../Pauline/dashboardCalc";
 import GenerateReport from "./generateReport";
+import { uuidv4 } from "../../../utils/uuid";
 
 export const sumAmounts = (list) => list.reduce((sum, e) => sum + e.amount, 0);
 
@@ -12,6 +13,7 @@ export const groupByCategory = (list) => {
   });
   return Object.entries(totals)
     .map(([name, amount]) => ({
+      uuid: uuidv4(),
       name,
       total: amount,
       percent: total > 0 ? Math.round((amount / total) * 100) : 0,
@@ -27,7 +29,12 @@ const PERIODS = [
 export default function WeeklyMonthlyReports({ expenses, isSample }) {
   const [period, setPeriod] = useState("weekly");
 
-  const current = PERIODS.find((p) => p.value === period);
+  const periodsWithUuid = useMemo(
+    () => PERIODS.map((p) => ({ ...p, uuid: p.uuid || uuidv4() })),
+    []
+  );
+
+  const current = periodsWithUuid.find((p) => p.value === period) || periodsWithUuid[0];
   const list = expenses.filter((e) => isInPeriod(e.date, period));
   const categories = groupByCategory(list);
   const total = sumAmounts(list);
@@ -43,9 +50,9 @@ export default function WeeklyMonthlyReports({ expenses, isSample }) {
         </div>
 
         <div className="flex gap-2">
-          {PERIODS.map((p) => (
+          {periodsWithUuid.map((p) => (
             <button
-              key={p.value}
+              key={p.uuid}
               type="button"
               aria-pressed={p.value === period}
               onClick={() => setPeriod(p.value)}
@@ -75,7 +82,7 @@ export default function WeeklyMonthlyReports({ expenses, isSample }) {
       </div>
 
       <GenerateReport
-        key={period}
+        key={current.uuid}
         title={`TIGOM ${current.label} Report${isSample ? " (sample data)" : ""}`}
         expenses={list}
         categories={categories}

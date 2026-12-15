@@ -3,6 +3,7 @@ const router = express.Router();
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const dbPromise = require('../db');
+const { uuidv4 } = require('../utils/uuid');
 
 // Store short-lived reset tokens in memory (15 mins) so no SQLite schema change is required
 const resetTokens = new Map();
@@ -32,10 +33,11 @@ const handleRegister = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
+    const userUuid = uuidv4();
 
     const result = await db.run(
-      'INSERT INTO users (full_name, email, password_hash) VALUES (?, ?, ?)',
-      [full_name, email, hashedPassword]
+      'INSERT INTO users (uuid, full_name, email, password_hash) VALUES (?, ?, ?, ?)',
+      [userUuid, full_name, email, hashedPassword]
     );
 
     res.status(201).json({
@@ -43,6 +45,7 @@ const handleRegister = async (req, res) => {
       user: {
         id: result.lastID,
         user_id: result.lastID,
+        uuid: userUuid,
         full_name,
         fullname: full_name,
         email,
@@ -73,7 +76,7 @@ router.post('/login', async (req, res) => {
     const db = await dbPromise;
 
     const user = await db.get(
-      'SELECT user_id, full_name, email, password_hash, avatar_url, currency FROM users WHERE email = ?',
+      'SELECT user_id, uuid, full_name, email, password_hash, avatar_url, currency FROM users WHERE email = ?',
       [email]
     );
 
@@ -97,6 +100,7 @@ router.post('/login', async (req, res) => {
       user: {
         id: user.user_id,
         user_id: user.user_id,
+        uuid: user.uuid,
         full_name: user.full_name,
         fullname: user.full_name,
         email: user.email,

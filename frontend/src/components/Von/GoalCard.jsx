@@ -12,11 +12,11 @@ export default function GoalCard({ goal, onSave }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave(goal.id, Number(saved));
+    onSave(goal.id, Number(saved), goal.uuid);
   };
 
   return (
-    <li className="bg-gray-100 rounded-2xl p-5">
+    <li key={goal.uuid ?? goal.id} className="bg-gray-100 rounded-2xl p-5">
       <div className="flex justify-between gap-4">
         <h3 className="font-bold text-gray-900 break-words min-w-0">
           {goal.name}

@@ -4,6 +4,13 @@ const path = require('path');
 
 const dbPath = path.join(__dirname, 'tigom.db');
 
+const ensureUuidColumn = async (db, tableName) => {
+  const cols = await db.all(`PRAGMA table_info(${tableName});`);
+  if (!cols.some((col) => col.name === 'uuid')) {
+    await db.exec(`ALTER TABLE ${tableName} ADD COLUMN uuid TEXT;`);
+  }
+};
+
 const dbPromise = open({
   filename: dbPath,
   driver: sqlite3.Database,
@@ -13,6 +20,7 @@ const dbPromise = open({
   await db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       user_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      uuid TEXT,
       full_name TEXT NOT NULL,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
@@ -23,6 +31,7 @@ const dbPromise = open({
 
     CREATE TABLE IF NOT EXISTS accounts (
       account_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      uuid TEXT,
       user_id INTEGER NOT NULL,
       account_name TEXT NOT NULL,
       account_type TEXT DEFAULT 'Cash',
@@ -46,6 +55,7 @@ const dbPromise = open({
 
     CREATE TABLE IF NOT EXISTS wishlist (
       wishlist_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      uuid TEXT,
       user_id INTEGER NOT NULL,
       item_name TEXT NOT NULL,
       price REAL NOT NULL,
@@ -72,6 +82,7 @@ const dbPromise = open({
   await db.exec(`
     CREATE TABLE IF NOT EXISTS transactions (
       transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      uuid TEXT,
       user_id INTEGER NOT NULL,
       account_id INTEGER,
       type TEXT NOT NULL CHECK (type IN ('income', 'expense')),
@@ -88,6 +99,7 @@ const dbPromise = open({
 
     CREATE TABLE IF NOT EXISTS debts (
       debt_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      uuid TEXT,
       user_id INTEGER NOT NULL,
       direction TEXT NOT NULL CHECK (direction IN ('owed_to_you', 'you_owe')),
       person TEXT NOT NULL,
@@ -98,6 +110,11 @@ const dbPromise = open({
       FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
     );
   `);
+
+  // Ensure existing databases also get the uuid column safely
+  for (const table of ['users', 'accounts', 'wishlist', 'transactions', 'debts']) {
+    await ensureUuidColumn(db, table);
+  }
 
   // One-time move of rows saved by the old expenses table into transactions
   const [{ n: moved }, { n: old }] = [

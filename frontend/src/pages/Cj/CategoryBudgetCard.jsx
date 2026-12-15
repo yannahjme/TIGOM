@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { api, getUserId, onDataChanged } from "../../lib/api";
 import { INCOME_CATEGORIES, loadCategories } from "../../lib/categories";
 import { isInPeriod } from "../../components/Pauline/dashboardCalc";
+import { uuidv4 } from "../../utils/uuid";
 
 const COLORS = ["#16487a", "#2fd3a0", "#0d2e4f"];
 
@@ -38,6 +39,7 @@ function CategoryBudgetCard() {
           .reduce((total, t) => total + Number(t.amount || 0), 0);
 
       const expenses = loadCategories(userId).map((c, i) => ({
+        uuid: c.uuid || uuidv4(),
         name: c.name,
         icon: c.icon,
         limit: Number(c.limit) || 0,
@@ -45,6 +47,7 @@ function CategoryBudgetCard() {
         color: COLORS[i % COLORS.length],
       }));
       const income = INCOME_CATEGORIES.map((c, i) => ({
+        uuid: c.uuid || uuidv4(),
         name: c.name,
         icon: c.icon,
         amount: sum("income", c.name),
@@ -117,7 +120,7 @@ function CategoryBudgetCard() {
           <div className="category-count-dots" aria-hidden="true">
             {expenseCategories.map((category) => (
               <span
-                key={category.name}
+                key={category.uuid}
                 style={{ backgroundColor: category.color }}
               />
             ))}
@@ -140,7 +143,7 @@ function CategoryBudgetCard() {
                 : 0;
 
             return (
-              <article className="category-card" key={category.name}>
+              <article className="category-card" key={category.uuid}>
                 <div className="category-card-top">
                   <div className="category-info">
                     <div
@@ -196,7 +199,7 @@ function CategoryBudgetCard() {
           {incomeCategories.map((income) => (
             <article
               className="category-card income-card"
-              key={income.name}
+              key={income.uuid}
             >
               <div className="category-info">
                 <div

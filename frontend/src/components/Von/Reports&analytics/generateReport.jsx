@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Download, Share2 } from "lucide-react";
 import { formatPeso } from "../../Pauline/dashboardCalc";
+import { uuidv4 } from "../../../utils/uuid";
 
 // Quote every cell and stop spreadsheet apps from running it as a formula
 const csvCell = (value) => {
@@ -13,20 +14,35 @@ export default function GenerateReport({ title, expenses, categories, total }) {
   const [generated, setGenerated] = useState(false);
   const [message, setMessage] = useState("");
 
+  const categoryRows = useMemo(
+    () =>
+      categories.map((c) => ({
+        ...c,
+        uuid: c.uuid || uuidv4(),
+      })),
+    [categories]
+  );
+
   const summary = [
     title,
     `Date generated: ${new Date().toLocaleDateString("en-PH")}`,
     `Total spent: ${formatPeso(total)}`,
-    ...categories.map(
+    ...categoryRows.map(
       (c) => `${c.name}: ${formatPeso(c.total)} (${c.percent}%)`
     ),
   ].join("\n");
 
   const handleExport = () => {
+    const reportUuid = uuidv4();
     const rows = [
-      ["Date", "Category", "Amount"],
-      ...expenses.map((e) => [e.date.slice(0, 10), e.category, e.amount]),
-      ["", "Total", total],
+      ["Report ID", "Date", "Category", "Amount"],
+      ...expenses.map((e) => [
+        e.uuid || reportUuid,
+        e.date.slice(0, 10),
+        e.category,
+        e.amount,
+      ]),
+      [reportUuid, "", "Total", total],
     ];
     const csv = "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
     const url = URL.createObjectURL(

@@ -86,34 +86,34 @@ function NotificationsRouteRedirect({ onOpen }) {
 }
 
 function RightNotificationEdge({ isOpen, unreadCount, onToggle }) {
+  if (isOpen) return null;
+
   return React.createElement(
     "button",
     {
       type: "button",
       onClick: onToggle,
-      "aria-label": isOpen
-        ? "Close notifications panel"
-        : "Open notifications panel",
-      "aria-expanded": isOpen,
-      title: isOpen ? "Close Notifications" : "Pull out Notifications",
+      "aria-label": "Open notifications panel",
+      "aria-expanded": false,
+      title: "Pull out Notifications",
       style: {
         position: "fixed",
-        right: isOpen ? "min(410px, calc(100vw - 14px))" : "0px",
+        right: "0px",
         top: "50%",
         transform: "translateY(-50%)",
-        zIndex: 10001,
+        zIndex: 2147483002,
         transition: "right 200ms ease, background-color 160ms ease",
         backgroundColor: "#f5faff",
         borderColor: "#cce2f0",
         color: "#0d2e4f",
       },
       className:
-        "flex flex-col items-center gap-2 py-3.5 px-2 rounded-l-2xl border border-r-0 shadow-lg hover:brightness-98 cursor-pointer select-none",
+        "flex flex-col items-center gap-2 py-3.5 px-2.5 rounded-l-2xl border border-r-0 shadow-lg hover:brightness-98 cursor-pointer select-none",
     },
     React.createElement(ChevronLeft, {
       size: 15,
       style: { color: "#16487a" },
-      className: `transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`,
+      className: "transition-transform duration-200",
     }),
     React.createElement(
       "div",

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { api, getUserId } from "../../lib/api";
+import { uuidv4 } from "../../utils/uuid";
 
 export default function DebtTracker() {
   const [debts, setDebts] = useState([]);
@@ -55,9 +56,11 @@ export default function DebtTracker() {
 
     setSaving(true);
     try {
+      const clientUuid = uuidv4();
       const saved = await api("/api/debts", {
         method: "POST",
         body: {
+          uuid: clientUuid,
           user_id: userId,
           direction,
           person: person.trim(),
@@ -67,7 +70,11 @@ export default function DebtTracker() {
           amount: numericAmount,
         },
       });
-      setDebts((prev) => [saved, ...prev]);
+      const entry = {
+        ...saved,
+        uuid: saved?.uuid || clientUuid,
+      };
+      setDebts((prev) => [entry, ...prev]);
       setShowModal(false);
       setError("");
     } catch (err) {
@@ -257,7 +264,7 @@ export default function DebtTracker() {
               ) : (
                 owedToYouList.map((item) => (
                   <div
-                    key={item.id}
+                    key={item.uuid ?? item.id}
                     style={{ borderColor: "#cce2f0" }}
                     className="py-3.5 flex items-center justify-between gap-3"
                   >
@@ -354,7 +361,7 @@ export default function DebtTracker() {
               ) : (
                 youOweList.map((item) => (
                   <div
-                    key={item.id}
+                    key={item.uuid ?? item.id}
                     style={{ borderColor: "#cce2f0" }}
                     className="py-3.5 flex items-center justify-between gap-3"
                   >

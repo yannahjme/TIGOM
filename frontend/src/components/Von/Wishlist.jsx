@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { BellRing, Plus, Target, Trash2, X } from "lucide-react";
 import { formatPeso } from "../Pauline/dashboardCalc";
 import { getStoredUser, loadSettings } from "./settings";
+import { uuidv4 } from "../../utils/uuid";
 
 const API_BASE = "http://localhost:3001";
 const WAIT_DAYS = 3; // cooling-off period before buying
@@ -150,10 +151,12 @@ export default function Wishlist() {
     if (!name.trim() || !(numericPrice > 0) || !userId) return;
 
     try {
+      const clientUuid = uuidv4();
       const created = await request(`/api/wishlist/${encodeURIComponent(userId)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          uuid: clientUuid,
           name: name.trim(),
           price: numericPrice,
           note: note.trim(),
@@ -161,9 +164,14 @@ export default function Wishlist() {
         }),
       });
 
+      const createdWithUuid = {
+        ...created,
+        uuid: created?.uuid || clientUuid,
+      };
+
       const nextExtras = {
         ...extras,
-        [created.id]: {
+        [createdWithUuid.id]: {
           note: note.trim(),
           saved: Math.min(numericPrice, numericInitial),
         },
@@ -171,7 +179,7 @@ export default function Wishlist() {
       setExtras(nextExtras);
       writeLocalExtras(userId, nextExtras);
 
-      setItems((prev) => [created, ...prev]);
+      setItems((prev) => [createdWithUuid, ...prev]);
       setName("");
       setNote("");
       setPrice("");
@@ -341,7 +349,7 @@ export default function Wishlist() {
 
             return (
               <article
-                key={item.id}
+                key={item.uuid ?? item.id}
                 onClick={() => triggerBreathe(cardKey)}
                 className={`bg-white rounded-3xl border border-gray-200/90 shadow-sm p-6 flex flex-col justify-between cursor-pointer ${
                   breathingKey === cardKey ? "tigom-click-breathe" : ""

@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const dbPromise = require('../db');
 const { toAmount, toUserId } = require('../lib');
+const { uuidv4 } = require('../utils/uuid');
 
 const SELECT_ACCOUNT = `
-  SELECT account_id, account_id AS id, user_id, account_name, account_name AS name,
+  SELECT account_id, account_id AS id, uuid, user_id, account_name, account_name AS name,
          account_type, account_type AS type, balance, created_at
   FROM accounts`;
 
@@ -41,9 +42,10 @@ router.post('/', async (req, res) => {
     const user = await db.get('SELECT user_id FROM users WHERE user_id = ?', [userId]);
     if (!user) return res.status(404).json({ message: 'User not found.' });
 
+    const accountUuid = uuidv4();
     const result = await db.run(
-      'INSERT INTO accounts (user_id, account_name, account_type, balance) VALUES (?, ?, ?, ?)',
-      [userId, name, type, balance]
+      'INSERT INTO accounts (uuid, user_id, account_name, account_type, balance) VALUES (?, ?, ?, ?, ?)',
+      [accountUuid, userId, name, type, balance]
     );
     res.status(201).json(await db.get(`${SELECT_ACCOUNT} WHERE account_id = ?`, [result.lastID]));
   } catch (err) {

@@ -6,11 +6,14 @@ import {
 } from "../../components/Pauline/CategoryComponents";
 import { getUserId } from "../../lib/api";
 import { categoriesKey, loadCategories } from "../../lib/categories";
+import { uuidv4 } from "../../utils/uuid";
 
 export default function Categories() {
   const storageKey = categoriesKey(getUserId());
 
-  const [categories, setCategories] = useState(() => loadCategories(getUserId()));
+  const [categories, setCategories] = useState(() =>
+    loadCategories(getUserId()).map((c) => ({ ...c, uuid: c.uuid || uuidv4() }))
+  );
   const [editingId, setEditingId] = useState(null);
   const [message, setMessage] = useState("");
 
@@ -49,7 +52,11 @@ export default function Categories() {
     const problem = check(values);
     if (problem) return problem;
 
-    setCategories((prev) => [...prev, { id: `cat-${Date.now()}`, ...toCategory(values) }]);
+    const idUuid = uuidv4();
+    setCategories((prev) => [
+      ...prev,
+      { id: `cat-${idUuid}`, uuid: idUuid, ...toCategory(values) },
+    ]);
     setMessage(`Added "${values.name.trim()}".`);
     return null;
   };
@@ -120,7 +127,7 @@ export default function Categories() {
           <div className="lg:col-span-5">
             {editing ? (
               <EditCategory
-                key={editing.id}
+                key={editing.uuid ?? editing.id}
                 category={editing}
                 onSave={handleSave}
                 onCancel={() => setEditingId(null)}

@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const dbPromise = require('../db');
+const { uuidv4 } = require('../utils/uuid');
 
 const SELECT_ITEM = `
-  SELECT wishlist_id AS id, item_name AS name, price,
+  SELECT wishlist_id AS id, uuid, item_name AS name, price,
          strftime('%Y-%m-%dT%H:%M:%SZ', created_at) AS addedAt
   FROM wishlist`;
 
@@ -33,9 +34,10 @@ router.post('/:userId', async (req, res) => {
 
   try {
     const db = await dbPromise;
+    const itemUuid = uuidv4();
     const result = await db.run(
-      'INSERT INTO wishlist (user_id, item_name, price) VALUES (?, ?, ?)',
-      [req.params.userId, name, price]
+      'INSERT INTO wishlist (uuid, user_id, item_name, price) VALUES (?, ?, ?, ?)',
+      [itemUuid, req.params.userId, name, price]
     );
     const item = await db.get(`${SELECT_ITEM} WHERE wishlist_id = ?`, [result.lastID]);
     res.status(201).json(item);

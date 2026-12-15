@@ -11,6 +11,7 @@ import {
   getSpent,
   isInPeriod,
 } from "../Pauline/dashboardCalc";
+import { uuidv4 } from "../../utils/uuid";
 
 const QUICK_AMOUNTS = [50, 100, 150, 300];
 
@@ -24,16 +25,21 @@ export default function AddEntry() {
   // Expense categories come from the Categories page (plus Savings)
   const expenseCategories = useMemo(
     () => [
-      ...loadCategories(userId).map((c) => ({ ...c, label: c.name })),
-      { id: "savings", label: SAVINGS_CATEGORY, icon: "💵", limit: null },
+      ...loadCategories(userId).map((c) => ({ ...c, label: c.name, uuid: c.uuid || uuidv4() })),
+      { id: "savings", uuid: uuidv4(), label: SAVINGS_CATEGORY, icon: "💵", limit: null },
     ],
     [userId]
   );
-  const incomeCategories = INCOME_CATEGORIES.map((c) => ({
-    ...c,
-    label: c.name,
-    limit: null,
-  }));
+  const incomeCategories = useMemo(
+    () =>
+      INCOME_CATEGORIES.map((c) => ({
+        ...c,
+        uuid: c.uuid || uuidv4(),
+        label: c.name,
+        limit: null,
+      })),
+    []
+  );
 
   const [entryType, setEntryType] = useState("expense"); // "expense" | "income"
   const [amount, setAmount] = useState("");
@@ -133,9 +139,11 @@ export default function AddEntry() {
     setSaving(true);
 
     try {
+      const clientUuid = uuidv4();
       await api("/api/transactions", {
         method: "POST",
         body: {
+          uuid: clientUuid,
           user_id: userId,
           account_id: accountId ? Number(accountId) : null,
           type: entryType,
@@ -346,7 +354,7 @@ export default function AddEntry() {
                     : `${summary.accounts[0].name} (default)`}
                 </option>
                 {summary.accounts.slice(1).map((a) => (
-                  <option key={a.id} value={a.id}>
+                  <option key={a.uuid ?? a.id} value={a.id}>
                     {a.name} · {peso(a.balance)}
                   </option>
                 ))}
@@ -367,7 +375,7 @@ export default function AddEntry() {
                   const active = selectedCategory === cat.id;
                   return (
                     <button
-                      key={cat.id}
+                      key={cat.uuid ?? cat.id}
                       type="button"
                       onClick={() => setSelectedCategory(cat.id)}
                       style={

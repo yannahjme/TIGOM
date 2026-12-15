@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { api, getUserId, notifyDataChanged, onDataChanged } from "../../lib/api";
+import { uuidv4 } from "../../utils/uuid";
 
 const Transactions = () => {
   const [transactions, setTransactions] = useState([]);
@@ -162,6 +163,7 @@ const Transactions = () => {
 
       if (expensePercentage >= 80) {
         result.push({
+          uuid: uuidv4(),
           type: "warning",
           title: "High Spending Alert",
           message:
@@ -171,6 +173,7 @@ const Transactions = () => {
 
       if (expensePercentage >= 100) {
         result.push({
+          uuid: uuidv4(),
           type: "danger",
           title: "Budget Warning",
           message:
@@ -188,6 +191,7 @@ const Transactions = () => {
 
     if (highExpense) {
       result.push({
+        uuid: uuidv4(),
         type: "warning",
         title: "Large Transaction",
         message:
@@ -197,6 +201,7 @@ const Transactions = () => {
 
     if (result.length === 0) {
       result.push({
+        uuid: uuidv4(),
         type: "success",
         title: "Financial Status",
         message:
@@ -250,10 +255,10 @@ const Transactions = () => {
         </p>
 
         <div className="financial-alert-list">
-          {alerts.map((alert, index) => (
+          {alerts.map((alert) => (
             <div
               className={`financial-alert ${alert.type}`}
-              key={index}
+              key={alert.uuid}
             >
               <div>
                 <h4>{alert.title}</h4>
@@ -334,7 +339,7 @@ const Transactions = () => {
             <tbody>
               {filteredTransactions.length > 0 ? (
                 filteredTransactions.map((transaction) => (
-                  <tr key={transaction.id}>
+                  <tr key={transaction.uuid ?? transaction.id}>
                     <td>
                       {transaction.title || transaction.name || "Untitled"}
                     </td>

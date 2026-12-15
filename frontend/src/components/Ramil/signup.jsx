@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { uuidv4 } from "../../utils/uuid";
 
 const API_URL = "http://localhost:3001";
 
@@ -95,6 +96,7 @@ export default function Signup() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          uuid: uuidv4(),
           fullname: formData.fullname.trim(),
           email: formData.email.trim().toLowerCase(),
           password: formData.password,

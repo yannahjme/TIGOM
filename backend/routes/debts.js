@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const dbPromise = require('../db');
 const { toAmount, toUserId } = require('../lib');
+const { uuidv4 } = require('../utils/uuid');
 
 const SELECT_DEBT = `
-  SELECT debt_id AS id, user_id, direction, person, note, amount, paid, created_at
+  SELECT debt_id AS id, uuid, user_id, direction, person, note, amount, paid, created_at
   FROM debts`;
 
 const toClient = (row) => ({ ...row, amount: Number(row.amount), paid: Boolean(row.paid) });
@@ -39,9 +40,10 @@ router.post('/', async (req, res) => {
 
   try {
     const db = await dbPromise;
+    const debtUuid = uuidv4();
     const result = await db.run(
-      'INSERT INTO debts (user_id, direction, person, note, amount) VALUES (?, ?, ?, ?, ?)',
-      [userId, direction, person, note || null, amount]
+      'INSERT INTO debts (uuid, user_id, direction, person, note, amount) VALUES (?, ?, ?, ?, ?, ?)',
+      [debtUuid, userId, direction, person, note || null, amount]
     );
     res.status(201).json(toClient(await db.get(`${SELECT_DEBT} WHERE debt_id = ?`, [result.lastID])));
   } catch (err) {

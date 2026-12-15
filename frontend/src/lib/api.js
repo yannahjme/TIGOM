@@ -1,3 +1,5 @@
+import { uuidv4 } from "../utils/uuid";
+
 // One place for talking to the backend, so every page uses the same
 // address, the same logged-in user, and the same "data changed" signal.
 
@@ -21,12 +23,20 @@ export const getUserId = () => {
 
 // JSON request helper. Throws an Error whose message is safe to show.
 export async function api(path, { method = "GET", body } = {}) {
+  const normalizedMethod = method.toUpperCase();
+  const payload =
+    body && typeof body === "object" && !Array.isArray(body)
+      ? normalizedMethod === "POST"
+        ? { uuid: uuidv4(), ...body }
+        : body
+      : body;
+
   let res;
   try {
     res = await fetch(`${API_BASE}${path}`, {
-      method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      method: normalizedMethod,
+      headers: payload ? { "Content-Type": "application/json" } : undefined,
+      body: payload ? JSON.stringify(payload) : undefined,
     });
   } catch {
     throw new Error("Cannot reach the server. Make sure the backend is running.");
