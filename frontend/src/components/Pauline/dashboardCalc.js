@@ -2,11 +2,20 @@ export const formatPeso = (n) =>
   "₱" + Number(n || 0).toLocaleString("en-PH", { maximumFractionDigits: 0 });
 
 export const getTotalBalance = (accounts = []) =>
-  accounts.reduce((sum, a) => sum + a.balance, 0);
+  accounts.reduce((sum, a) => sum + Number(a.balance || 0), 0);
+
+// Parse "YYYY-MM-DD" dates from SQLite as local midnight instead of UTC
+const toLocalDate = (value) =>
+  new Date(
+    typeof value === "string" && value.length === 10 ? `${value}T00:00:00` : value
+  );
 
 // daily = today, weekly = last 7 days, monthly = this calendar month
 export const isInPeriod = (dateStr, period) => {
-  const date = new Date(dateStr);
+  if (!dateStr) return false;
+  const date = toLocalDate(dateStr);
+  if (Number.isNaN(date.getTime())) return false;
+
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
@@ -25,26 +34,29 @@ export const isInPeriod = (dateStr, period) => {
 export const getSpent = (transactions = [], period) =>
   transactions
     .filter((t) => t.type === "expense" && isInPeriod(t.date, period))
-    .reduce((sum, t) => sum + t.amount, 0);
+    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
 
 export const getBudgetProgress = (transactions, budget) => {
   const period = budget.period === "monthly" ? "monthly" : "weekly";
+  const limit = Number(budget.limit || 0);
   const used = getSpent(transactions, period);
-  const percent = budget.limit > 0 ? Math.round((used / budget.limit) * 100) : 0;
+  const percent = limit > 0 ? Math.round((used / limit) * 100) : 0;
+
   return {
     used,
     percent,
-    remaining: Math.max(budget.limit - used, 0),
-    over: Math.max(used - budget.limit, 0),
+    remaining: Math.max(limit - used, 0),
+    over: Math.max(used - limit, 0),
   };
 };
 
 export const getSavingsProgress = (savings) => {
+  const target = Number(savings.target || 0);
+  const saved = Number(savings.saved || 0);
   const percent =
-    savings.target > 0
-      ? Math.min(Math.round((savings.saved / savings.target) * 100), 100)
-      : 0;
-  return { percent, remaining: Math.max(savings.target - savings.saved, 0) };
+    target > 0 ? Math.min(Math.round((saved / target) * 100), 100) : 0;
+
+  return { percent, remaining: Math.max(target - saved, 0) };
 };
 
 export const getAlerts = (budgetPercent) => {
