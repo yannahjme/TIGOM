@@ -1,68 +1,109 @@
-import React, { useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
-const API_URL = "http://localhost:3001";
-
-const EXPENSE_CATEGORIES = [
-  { id: "food", label: "Food", icon: "🍴", limit: 3000 },
-  { id: "transport", label: "Transport", icon: "🚌", limit: 1500 },
-  { id: "load", label: "Mobile Load", icon: "📱", limit: 500 },
-  { id: "school", label: "School", icon: "🎓", limit: 2000 },
-  { id: "wants", label: "Wants / Shopping", icon: "🛍️", limit: 1000 },
-  { id: "savings", label: "Savings", icon: "💵", limit: 5000 },
-];
-
-const INCOME_CATEGORIES = [
-  { id: "allowance", label: "Allowance", icon: "👛", limit: null },
-  { id: "part-time", label: "Part-Time / Gig", icon: "💼", limit: null },
-  { id: "gift", label: "Gift / Bonus", icon: "🎁", limit: null },
-  { id: "refund", label: "Refund", icon: "↩️", limit: null },
-];
+import { api, getUserId, notifyDataChanged, onDataChanged, todayLocal } from "../../lib/api";
+import {
+  INCOME_CATEGORIES,
+  SAVINGS_CATEGORY,
+  loadCategories,
+} from "../../lib/categories";
+import {
+  getBudgetProgress,
+  getSpent,
+  isInPeriod,
+} from "../Pauline/dashboardCalc";
 
 const QUICK_AMOUNTS = [50, 100, 150, 300];
+
+const peso = (n) => `₱${Number(n || 0).toLocaleString("en-PH")}`;
 
 export default function AddEntry() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
+  const userId = getUserId();
+
+  // Expense categories come from the Categories page (plus Savings)
+  const expenseCategories = useMemo(
+    () => [
+      ...loadCategories(userId).map((c) => ({ ...c, label: c.name })),
+      { id: "savings", label: SAVINGS_CATEGORY, icon: "💵", limit: null },
+    ],
+    [userId]
+  );
+  const incomeCategories = INCOME_CATEGORIES.map((c) => ({
+    ...c,
+    label: c.name,
+    limit: null,
+  }));
 
   const [entryType, setEntryType] = useState("expense"); // "expense" | "income"
   const [amount, setAmount] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("food");
-  const [date, setDate] = useState("2026-12-15");
+  const [selectedCategory, setSelectedCategory] = useState(expenseCategories[0].id);
+  const [date, setDate] = useState(todayLocal());
   const [note, setNote] = useState("");
+  const [accountId, setAccountId] = useState("");
   const [receiptFile, setReceiptFile] = useState(null);
   const [receiptPreview, setReceiptPreview] = useState("");
 
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
 
-  // Account & budget summary state (can be synced from API/context)
-  const [remainingBalance, setRemainingBalance] = useState(365);
-  const [spentToday, setSpentToday] = useState(0);
-  const dailyAllowance = 145;
-  const monthlyBudget = 6000;
-  const [monthlySpent, setMonthlySpent] = useState(0);
+  // Wallets, recent entries and budget preferences all come from the backend,
+  // so this page always agrees with the Dashboard and Settings.
+  const [summary, setSummary] = useState({
+    accounts: [],
+    transactions: [],
+    budget: { limit: 0, period: "weekly" },
+    total_balance: 0,
+  });
+
+  const loadSummary = useCallback(async () => {
+    if (!userId) return;
+    try {
+      setSummary(await api(`/api/dashboard/${userId}`));
+    } catch (err) {
+      setFeedback({ type: "error", message: err.message });
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    loadSummary();
+    return onDataChanged(loadSummary);
+  }, [loadSummary]);
 
   const numericAmount = Number(amount) || 0;
-  const categories =
-    entryType === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+  const categories = entryType === "expense" ? expenseCategories : incomeCategories;
 
   const activeCategoryObj =
     categories.find((cat) => cat.id === selectedCategory) || categories[0];
 
-  const categoryLimit = activeCategoryObj?.limit ?? 3000;
-  const remainingCategoryLimit = Math.max(0, categoryLimit - numericAmount);
+  const budgetProgress = getBudgetProgress(summary.transactions, summary.budget);
+  const spentToday = getSpent(summary.transactions, "daily");
+  const budgetDays = summary.budget.period === "monthly" ? 30 : 7;
+  const dailyAllowance = Math.round((Number(summary.budget.limit) || 0) / budgetDays);
   const remainingToday = Math.max(0, dailyAllowance - spentToday);
-  const remainingMonthly = Math.max(0, monthlyBudget - monthlySpent);
+  const periodLabel = summary.budget.period === "monthly" ? "Monthly" : "Weekly";
+
+  // This month's spending in the chosen category, against its monthly limit
+  const categorySpent = summary.transactions
+    .filter(
+      (t) =>
+        t.type === "expense" &&
+        t.category === activeCategoryObj?.label &&
+        isInPeriod(t.date, "monthly")
+    )
+    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+  const categoryLimit = activeCategoryObj?.limit ?? null;
+  const remainingCategoryLimit =
+    categoryLimit === null
+      ? null
+      : Math.max(0, categoryLimit - categorySpent - numericAmount);
 
   const handleTypeSwitch = (type) => {
     setEntryType(type);
     setFeedback({ type: "", message: "" });
-    if (type === "expense") {
-      setSelectedCategory("food");
-    } else {
-      setSelectedCategory("allowance");
-    }
+    setSelectedCategory(
+      (type === "expense" ? expenseCategories : incomeCategories)[0].id
+    );
   };
 
   const handleReceiptChange = (e) => {
@@ -84,9 +125,15 @@ export default function AddEntry() {
       return;
     }
 
+    if (!userId) {
+      setFeedback({ type: "error", message: "Please log in first." });
+      return;
+    }
+
     setSaving(true);
 
     try {
+<<<<<<< HEAD
       // [Dashboard/Transactions integration] Read logged-in user ID from tigomUser
       const rawUser =
         localStorage.getItem("tigomUser") ||
@@ -120,11 +167,20 @@ export default function AddEntry() {
 
       // [Dashboard/Transactions integration] Check res.ok so backend errors aren't ignored
       const res = await fetch(`${API_URL}/api/transactions`, {
+=======
+      await api("/api/transactions", {
+>>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        body: {
+          user_id: userId,
+          account_id: accountId ? Number(accountId) : null,
+          type: entryType,
+          amount: numericAmount,
+          category: activeCategoryObj.label,
+          date,
+          note: note.trim(),
         },
+<<<<<<< HEAD
         body: JSON.stringify(payload),
       });
 
@@ -147,10 +203,15 @@ export default function AddEntry() {
         setRemainingBalance((prev) => prev + numericAmount);
       }
 
+=======
+      });
+
+>>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
       setAmount("");
       setNote("");
       setReceiptFile(null);
       setReceiptPreview("");
+<<<<<<< HEAD
       setFeedback({
         type: "success",
         message: "Entry saved successfully!",
@@ -160,6 +221,14 @@ export default function AddEntry() {
         type: "error",
         message: "Cannot reach the backend server. Make sure it is running on port 3001.",
       });
+=======
+      setFeedback({ type: "success", message: "Entry saved successfully!" });
+
+      // Tell the Dashboard / sidebar to refresh their totals
+      notifyDataChanged();
+    } catch (err) {
+      setFeedback({ type: "error", message: err.message });
+>>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
     } finally {
       setSaving(false);
     }
@@ -268,6 +337,33 @@ export default function AddEntry() {
               </div>
             </div>
 
+            {/* Wallet */}
+            <div className="mb-6">
+              <label
+                htmlFor="entry-wallet"
+                className="block text-sm font-semibold text-gray-800 mb-2"
+              >
+                Wallet
+              </label>
+              <select
+                id="entry-wallet"
+                value={accountId}
+                onChange={(e) => setAccountId(e.target.value)}
+                className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#006241]"
+              >
+                <option value="">
+                  {summary.accounts.length === 0
+                    ? "Cash (created automatically)"
+                    : `${summary.accounts[0].name} (default)`}
+                </option>
+                {summary.accounts.slice(1).map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name} · {peso(a.balance)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             {/* Category Selector */}
             <div className="mb-6">
               <label className="block text-sm font-semibold text-gray-800 mb-2.5">
@@ -295,12 +391,10 @@ export default function AddEntry() {
                 })}
               </div>
 
-              {entryType === "expense" && (
+              {entryType === "expense" && categoryLimit !== null && (
                 <p className="text-xs text-gray-500 mt-2.5">
-                  {activeCategoryObj.label} limit: ₱
-                  {categoryLimit.toLocaleString()} · ₱
-                  {remainingCategoryLimit.toLocaleString()} remaining after this
-                  entry.
+                  {activeCategoryObj.label} limit: {peso(categoryLimit)} / month
+                  · {peso(remainingCategoryLimit)} remaining after this entry.
                 </p>
               )}
             </div>
@@ -413,23 +507,23 @@ export default function AddEntry() {
 
               <div className="space-y-3 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-500">Remaining balance</span>
+                  <span className="text-gray-500">Total balance</span>
                   <span className="font-bold text-gray-900">
-                    ₱{remainingBalance.toLocaleString()}
+                    {peso(summary.total_balance)}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between">
                   <span className="text-gray-500">Spent today</span>
                   <span className="font-bold text-gray-900">
-                    ₱{spentToday.toLocaleString()}
+                    {peso(spentToday)}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between pb-3 border-b border-gray-100">
                   <span className="text-gray-500">Daily allowance</span>
                   <span className="font-bold text-[#006241]">
-                    ₱{dailyAllowance.toLocaleString()}
+                    {peso(dailyAllowance)}
                   </span>
                 </div>
 
@@ -438,7 +532,7 @@ export default function AddEntry() {
                     Available today
                   </span>
                   <span className="font-bold text-gray-900">
-                    ₱{remainingToday.toLocaleString()}
+                    {peso(remainingToday)}
                   </span>
                 </div>
               </div>
@@ -473,14 +567,14 @@ export default function AddEntry() {
             {/* Monthly Budget Card */}
             <div className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-2xs">
               <p className="uppercase tracking-wider text-[11px] font-semibold text-gray-400">
-                MONTHLY BUDGET
+                {periodLabel} BUDGET
               </p>
               <p className="text-2xl font-bold text-gray-900 mt-1">
-                ₱{monthlyBudget.toLocaleString()}
+                {peso(summary.budget.limit)}
               </p>
               <p className="text-xs text-gray-500 mt-1">
-                ₱{monthlySpent.toLocaleString()} spent, ₱
-                {remainingMonthly.toLocaleString()} remaining.
+                {peso(budgetProgress.used)} spent, {peso(budgetProgress.remaining)}{" "}
+                remaining. Change it in Settings.
               </p>
             </div>
           </div>

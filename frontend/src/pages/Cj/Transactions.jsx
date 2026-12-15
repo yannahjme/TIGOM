@@ -1,6 +1,6 @@
 
 import React, { useEffect, useMemo, useState } from "react";
-import axios from "axios";
+import { api, getUserId, notifyDataChanged, onDataChanged } from "../../lib/api";
 import "./Transactions.css";
 
 // [Dashboard/Transactions integration] Point requests to the Express backend (no Vite proxy configured)
@@ -15,6 +15,7 @@ const Transactions = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+<<<<<<< HEAD
   // [Dashboard/Transactions integration] Read logged-in user from tigomUser (matches Ramil's login.jsx)
   const storedUser = JSON.parse(
     localStorage.getItem("tigomUser") ||
@@ -23,9 +24,14 @@ const Transactions = () => {
       "null"
   );
   const userId = storedUser?.id || storedUser?.user_id || storedUser?.userId;
+=======
+  const userId = getUserId();
+>>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
 
-  // Fetch transaction history
+  // Fetch transaction history (and again whenever another page changes data)
   useEffect(() => {
+    let cancelled = false;
+
     const fetchTransactions = async () => {
       if (!userId) {
         setError("Please log in to view your transactions.");
@@ -34,6 +40,7 @@ const Transactions = () => {
       }
 
       try {
+<<<<<<< HEAD
         // [Dashboard/Transactions integration] Use backend API_URL for GET /api/transactions/:userId
         const response = await axios.get(
           `${API_URL}/api/transactions/${userId}`
@@ -44,15 +51,25 @@ const Transactions = () => {
             ? response.data
             : response.data.transactions || []
         );
+=======
+        const rows = await api(`/api/transactions/${userId}`);
+        if (cancelled) return;
+        setTransactions(rows);
+        setError("");
+>>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
       } catch (err) {
-        console.error("Error fetching transactions:", err);
-        setError("Unable to load transactions. Please try again.");
+        if (!cancelled) setError(err.message);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchTransactions();
+    const stop = onDataChanged(fetchTransactions);
+    return () => {
+      cancelled = true;
+      stop();
+    };
   }, [userId]);
 
   // Calculate totals
@@ -120,6 +137,7 @@ const Transactions = () => {
     e.preventDefault();
 
     try {
+<<<<<<< HEAD
       const id = editingTransaction._id || editingTransaction.id;
 
       const updatedData = {
@@ -142,12 +160,41 @@ const Transactions = () => {
           (t._id || t.id) === id ? savedTransaction : t
         )
       );
+=======
+      const id = editingTransaction.id;
+      const { transaction } = await api(`/api/transactions/${id}`, {
+        method: "PUT",
+        body: {
+          user_id: userId,
+          type: editingTransaction.type,
+          amount: Number(editingTransaction.amount),
+          category: editingTransaction.category,
+          date: editingTransaction.date,
+          note: editingTransaction.title,
+        },
+      });
+>>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
 
+      setTransactions((prev) => prev.map((t) => (t.id === id ? transaction : t)));
       setEditingTransaction(null);
-      alert("Transaction updated successfully!");
+      notifyDataChanged(); // balance on the Dashboard changes too
     } catch (err) {
-      console.error("Error updating transaction:", err);
-      alert("Failed to update transaction. Please try again.");
+      alert(err.message);
+    }
+  };
+
+  const handleDelete = async (transaction) => {
+    if (!window.confirm("Delete this transaction? Your balance will be adjusted.")) {
+      return;
+    }
+    try {
+      await api(`/api/transactions/${transaction.id}?user_id=${userId}`, {
+        method: "DELETE",
+      });
+      setTransactions((prev) => prev.filter((t) => t.id !== transaction.id));
+      notifyDataChanged();
+    } catch (err) {
+      alert(err.message);
     }
   };
 
@@ -243,7 +290,7 @@ const Transactions = () => {
         </div>
 
         <div className="summary-card balance-card">
-          <span>Remaining Balance</span>
+          <span>Income minus Expenses</span>
           <h2>{formatCurrency(balance)}</h2>
         </div>
 
@@ -341,7 +388,7 @@ const Transactions = () => {
             <tbody>
               {filteredTransactions.length > 0 ? (
                 filteredTransactions.map((transaction) => (
-                  <tr key={transaction._id || transaction.id}>
+                  <tr key={transaction.id}>
                     <td>
                       {transaction.title || transaction.name || "Untitled"}
                     </td>
@@ -350,7 +397,7 @@ const Transactions = () => {
 
                     <td>
                       {transaction.date
-                        ? new Date(transaction.date).toLocaleDateString()
+                        ? new Date(`${transaction.date}T00:00:00`).toLocaleDateString()
                         : "—"}
                     </td>
 
@@ -383,6 +430,12 @@ const Transactions = () => {
                         onClick={() => handleEdit(transaction)}
                       >
                         Edit
+                      </button>{" "}
+                      <button
+                        className="edit-transaction-btn"
+                        onClick={() => handleDelete(transaction)}
+                      >
+                        Delete
                       </button>
                     </td>
                   </tr>
@@ -409,13 +462,12 @@ const Transactions = () => {
 
             <form onSubmit={handleSaveEdit}>
 
-              <label>Transaction Name</label>
+              <label>Note</label>
               <input
                 type="text"
                 name="title"
                 value={editingTransaction.title || editingTransaction.name || ""}
                 onChange={handleEditChange}
-                required
               />
 
               <label>Amount (PHP)</label>
@@ -442,15 +494,7 @@ const Transactions = () => {
               <input
                 type="date"
                 name="date"
-                value={
-                  editingTransaction.date
-                    ? new Date(
-                        new Date(editingTransaction.date).getTime() -
-                        new Date(editingTransaction.date).getTimezoneOffset() *
-                        60000
-                      ).toISOString().slice(0, 10)
-                    : ""
-                }
+                value={editingTransaction.date || ""}
                 onChange={handleEditChange}
                 required
               />

@@ -3,44 +3,14 @@ import {
   AddCategory,
   CategoryList,
   EditCategory,
-} from "../../components/Pauline/CategoryComponents";
-
-// Starting categories (monthly spending limits in pesos)
-const DEFAULT_CATEGORIES = [
-  { id: "foods-drinks", name: "Foods & Drinks", icon: "🍔", limit: 3000 },
-  { id: "transportation", name: "Transportation", icon: "🚌", limit: 1500 },
-  { id: "education", name: "Education", icon: "🎓", limit: 2000 },
-  { id: "personal-needs", name: "Personal Needs", icon: "🧴", limit: 1000 },
-  { id: "entertainment", name: "Entertainment", icon: "🎮", limit: 800 },
-  { id: "others", name: "Others", icon: "📦", limit: 500 },
-];
-
-const getStoredUser = () => {
-  try {
-    const raw =
-      localStorage.getItem("tigomUser") || sessionStorage.getItem("tigomUser");
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-};
-
-const isValidList = (list) =>
-  Array.isArray(list) &&
-  list.every((c) => c && typeof c.id === "string" && typeof c.name === "string");
+} from "../components/categories/CategoryComponents";
+import { getUserId } from "../lib/api";
+import { categoriesKey, loadCategories } from "../lib/categories";
 
 export default function Categories() {
-  const user = getStoredUser();
-  const storageKey = `tigom_categories_v1_${user?.id || user?.user_id || "guest"}`;
+  const storageKey = categoriesKey(getUserId());
 
-  const [categories, setCategories] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey));
-      return isValidList(saved) ? saved : DEFAULT_CATEGORIES;
-    } catch {
-      return DEFAULT_CATEGORIES;
-    }
-  });
+  const [categories, setCategories] = useState(() => loadCategories(getUserId()));
   const [editingId, setEditingId] = useState(null);
   const [message, setMessage] = useState("");
 

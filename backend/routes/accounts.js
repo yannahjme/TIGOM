@@ -1,64 +1,92 @@
 const express = require('express');
 const router = express.Router();
-const db = require('../db');
+const dbPromise = require('../db');
+const { toAmount, toUserId } = require('../lib');
 
-// GET all accounts for a specific user
+const SELECT_ACCOUNT = `
+  SELECT account_id, account_id AS id, user_id, account_name, account_name AS name,
+         account_type, account_type AS type, balance, created_at
+  FROM accounts`;
+
+// GET all accounts (wallets) for a user
 router.get('/:userId', async (req, res) => {
+  const userId = toUserId(req.params.userId);
+  if (!userId) return res.status(400).json({ message: 'Invalid user ID.' });
+
   try {
-    const [rows] = await db.query(
-      'SELECT * FROM accounts WHERE user_id = ? ORDER BY created_at DESC',
-      [req.params.userId]
-    );
-    res.json(rows);
+    const db = await dbPromise;
+    res.json(await db.all(`${SELECT_ACCOUNT} WHERE user_id = ? ORDER BY account_id`, [userId]));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Get accounts error:', err);
+    res.status(500).json({ message: 'Could not load accounts.' });
   }
 });
 
-// POST create a new account/wallet
+// POST create a wallet, optionally with a starting balance
 router.post('/', async (req, res) => {
-  const { user_id, account_name, account_type, balance } = req.body;
+  const userId = toUserId(req.body.user_id ?? req.body.userId);
+  const name = String(req.body.account_name ?? req.body.name ?? '').trim();
+  const type = String(req.body.account_type ?? req.body.type ?? 'Cash').trim() || 'Cash';
+  const balance = req.body.balance === undefined || req.body.balance === '' ? 0 : toAmount(req.body.balance);
 
-  if (!user_id || !account_name) {
-    return res.status(400).json({ error: 'user_id and account_name are required' });
+  if (!userId || !name) {
+    return res.status(400).json({ message: 'A wallet name is required.' });
+  }
+  if (!Number.isFinite(balance)) {
+    return res.status(400).json({ message: 'Balance must be a number.' });
   }
 
   try {
-    const [result] = await db.query(
+    const db = await dbPromise;
+    const user = await db.get('SELECT user_id FROM users WHERE user_id = ?', [userId]);
+    if (!user) return res.status(404).json({ message: 'User not found.' });
+
+    const result = await db.run(
       'INSERT INTO accounts (user_id, account_name, account_type, balance) VALUES (?, ?, ?, ?)',
-      [user_id, account_name, account_type || 'Cash', balance || 0]
+      [userId, name, type, balance]
     );
-    res.status(201).json({
-      message: 'Account created',
-      account_id: result.insertId
-    });
+    res.status(201).json(await db.get(`${SELECT_ACCOUNT} WHERE account_id = ?`, [result.lastID]));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Add account error:', err);
+    res.status(500).json({ message: 'Could not create the wallet.' });
   }
 });
 
-// PUT update an account's name or balance
+// PUT update a wallet (only the fields sent)
 router.put('/:id', async (req, res) => {
-  const { account_name, account_type, balance } = req.body;
-
   try {
-    await db.query(
+    const db = await dbPromise;
+    const current = await db.get('SELECT * FROM accounts WHERE account_id = ?', [req.params.id]);
+    if (!current) return res.status(404).json({ message: 'Wallet not found.' });
+
+    const name = String(req.body.account_name ?? req.body.name ?? current.account_name).trim();
+    const type = String(req.body.account_type ?? req.body.type ?? current.account_type).trim() || 'Cash';
+    const balance = req.body.balance === undefined ? current.balance : toAmount(req.body.balance);
+
+    if (!name) return res.status(400).json({ message: 'A wallet name is required.' });
+    if (!Number.isFinite(balance)) return res.status(400).json({ message: 'Balance must be a number.' });
+
+    await db.run(
       'UPDATE accounts SET account_name = ?, account_type = ?, balance = ? WHERE account_id = ?',
-      [account_name, account_type, balance, req.params.id]
+      [name, type, balance, current.account_id]
     );
-    res.json({ message: 'Account updated' });
+    res.json(await db.get(`${SELECT_ACCOUNT} WHERE account_id = ?`, [current.account_id]));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Update account error:', err);
+    res.status(500).json({ message: 'Could not update the wallet.' });
   }
 });
 
-// DELETE an account
+// DELETE a wallet (its past entries stay in history, unlinked from the wallet)
 router.delete('/:id', async (req, res) => {
   try {
-    await db.query('DELETE FROM accounts WHERE account_id = ?', [req.params.id]);
-    res.json({ message: 'Account deleted' });
+    const db = await dbPromise;
+    const result = await db.run('DELETE FROM accounts WHERE account_id = ?', [req.params.id]);
+    if (!result.changes) return res.status(404).json({ message: 'Wallet not found.' });
+    res.json({ message: 'Wallet deleted' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Delete account error:', err);
+    res.status(500).json({ message: 'Could not delete the wallet.' });
   }
 });
 

@@ -18,6 +18,7 @@ export default function BalanceOverview({ total, accounts }) {
       <p className="balance-total">{formatPeso(total)}</p>
 
       {accounts.length === 0 ? (
+<<<<<<< HEAD
         <p className="empty">
           No accounts yet.{" "}
           {/* connected from App.js /account-overview (Ramil's accountoverview.jsx) */}
@@ -26,6 +27,9 @@ export default function BalanceOverview({ total, accounts }) {
           </Link>
           .
         </p>
+=======
+        <p className="empty empty--inverse">No wallet yet. Add income in Add Expense, or create a wallet in Account Overview.</p>
+>>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
       ) : (
         <ul className="balance-list">
           {accounts.map((a) => {

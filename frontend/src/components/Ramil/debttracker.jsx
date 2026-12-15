@@ -1,44 +1,8 @@
 import React, { useEffect, useState } from "react";
-
-const API_URL = "http://localhost:3001";
-
-const INITIAL_DEBTS = [
-  {
-    id: 1,
-    direction: "owed_to_you", // "owed_to_you" ("Owed to you") | "you_owe" ("You owe")
-    person: "Ate Joy",
-    note: "Loan for the project",
-    amount: 500,
-    paid: false,
-  },
-  {
-    id: 2,
-    direction: "owed_to_you",
-    person: "Migs",
-    note: "Share for food trip",
-    amount: 250,
-    paid: false,
-  },
-  {
-    id: 3,
-    direction: "you_owe",
-    person: "Canteen Ate",
-    note: "Lunch tab",
-    amount: 120,
-    paid: false,
-  },
-  {
-    id: 4,
-    direction: "you_owe",
-    person: "Kuya Driver",
-    note: "Fare from yesterday",
-    amount: 80,
-    paid: false,
-  },
-];
+import { api, getUserId } from "../../lib/api";
 
 export default function DebtTracker() {
-  const [debts, setDebts] = useState(INITIAL_DEBTS);
+  const [debts, setDebts] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [direction, setDirection] = useState("owed_to_you");
   const [person, setPerson] = useState("");
@@ -46,26 +10,15 @@ export default function DebtTracker() {
   const [amount, setAmount] = useState("");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    const token =
-      localStorage.getItem("tigomToken") || sessionStorage.getItem("tigomToken");
-    if (!token) return;
+  const userId = getUserId();
+  const [error, setError] = useState("");
 
-    fetch(`${API_URL}/api/debts`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (Array.isArray(data?.debts) && data.debts.length > 0) {
-          setDebts(data.debts);
-        }
-      })
-      .catch(() => {
-        // Keep initial/local state if endpoint is offline
-      });
-  }, []);
+  useEffect(() => {
+    if (!userId) return;
+    api(`/api/debts/${userId}`)
+      .then((data) => setDebts(data.debts || []))
+      .catch((err) => setError(err.message));
+  }, [userId]);
 
   const activeDebts = debts.filter((d) => !d.paid);
   const owedToYouList = activeDebts.filter((d) => d.direction === "owed_to_you");
@@ -95,45 +48,53 @@ export default function DebtTracker() {
     const numericAmount = Number(amount);
     if (!person.trim() || !numericAmount || numericAmount <= 0) return;
 
+    if (!userId) {
+      setError("Please log in first.");
+      return;
+    }
+
     setSaving(true);
-
-    const newItem = {
-      id: Date.now(),
-      direction,
-      person: person.trim(),
-      note: note.trim() || (direction === "owed_to_you" ? "Borrowed money" : "Balance to pay"),
-      amount: numericAmount,
-      paid: false,
-    };
-
     try {
-      const token =
-        localStorage.getItem("tigomToken") || sessionStorage.getItem("tigomToken");
-
-      await fetch(`${API_URL}/api/debts`, {
+      const saved = await api("/api/debts", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        body: {
+          user_id: userId,
+          direction,
+          person: person.trim(),
+          note:
+            note.trim() ||
+            (direction === "owed_to_you" ? "Borrowed money" : "Balance to pay"),
+          amount: numericAmount,
         },
-        body: JSON.stringify(newItem),
-      }).catch(() => null);
-
-      setDebts((prev) => [newItem, ...prev]);
+      });
+      setDebts((prev) => [saved, ...prev]);
       setShowModal(false);
+      setError("");
+    } catch (err) {
+      setError(err.message);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleMarkPaid = (id) => {
-    setDebts((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, paid: true } : item))
-    );
+  const handleMarkPaid = async (id) => {
+    try {
+      await api(`/api/debts/${id}`, { method: "PUT", body: { paid: true } });
+      setDebts((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, paid: true } : item))
+      );
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
-  const handleDelete = (id) => {
-    setDebts((prev) => prev.filter((item) => item.id !== id));
+  const handleDelete = async (id) => {
+    try {
+      await api(`/api/debts/${id}`, { method: "DELETE" });
+      setDebts((prev) => prev.filter((item) => item.id !== id));
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   const getInitial = (name) => (name || "?").trim().charAt(0).toUpperCase();
@@ -165,6 +126,12 @@ export default function DebtTracker() {
             <span>New debt</span>
           </button>
         </div>
+
+        {error && (
+          <p role="alert" className="mb-5 rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
 
         {/* Net Position Banner */}
         <div className="bg-white border border-gray-200/80 rounded-2xl p-6 mb-6 shadow-2xs">

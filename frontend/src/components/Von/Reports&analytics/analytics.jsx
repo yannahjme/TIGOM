@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { formatPeso, isInPeriod } from "../../Pauline/dashboardCalc";
 import { mockDashboard } from "../../Pauline/mockDashboard";
 import { getStoredUser } from "../settings";
+import { onDataChanged } from "../../../lib/api";
 import WeeklyMonthlyReports, {
   groupByCategory,
   sumAmounts,
@@ -27,28 +28,32 @@ export default function Analytics() {
   useEffect(() => {
     let cancelled = false;
 
-    const showSample = () => {
-      if (cancelled) return;
+    if (!userId) {
       setExpenses(sampleExpenses);
       setSource("sample");
-    };
-
-    if (!userId) {
-      showSample();
       return;
     }
 
-    fetch(`${API_BASE}/api/reports/${userId}`)
-      .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((rows) => {
-        if (cancelled) return;
-        setExpenses(rows);
-        setSource("server");
-      })
-      .catch(showSample);
+    const load = () =>
+      fetch(`${API_BASE}/api/reports/${userId}`)
+        .then((res) => (res.ok ? res.json() : Promise.reject()))
+        .then((rows) => {
+          if (cancelled) return;
+          setExpenses(rows);
+          setSource("server");
+        })
+        // Never show made-up numbers to a logged-in user
+        .catch(() => {
+          if (cancelled) return;
+          setExpenses([]);
+          setSource("error");
+        });
 
+    load();
+    const stop = onDataChanged(load);
     return () => {
       cancelled = true;
+      stop();
     };
   }, [userId]);
 
@@ -102,10 +107,15 @@ export default function Analytics() {
         </p>
       </div>
 
+      {source === "error" && (
+        <div role="alert" className="mb-6 rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+          Could not load your expenses. Make sure the backend is running.
+        </div>
+      )}
+
       {source === "sample" && (
         <div className="mb-6 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
-          Showing sample data. Log in and start the backend to see your own
-          expenses.
+          Showing sample data. Log in to see your own expenses.
         </div>
       )}
 

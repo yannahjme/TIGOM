@@ -111,7 +111,8 @@ router.post('/login', async (req, res) => {
 });
 
 // FORGOT PASSWORD: Verify email & generate a 15-minute reset token
-router.post('/forgot-password', async (req, res) => {
+// (/request-password-reset is the name the older "password reset" page calls)
+router.post(['/forgot-password', '/request-password-reset'], async (req, res) => {
   const email = (req.body.email || '').trim().toLowerCase();
 
   if (!email) {
@@ -150,9 +151,9 @@ router.post('/forgot-password', async (req, res) => {
 });
 
 // RESET PASSWORD: Update password_hash in SQLite
-router.post('/reset-password', async (req, res) => {
+router.post(['/reset-password', '/confirm-password-reset'], async (req, res) => {
   const email = (req.body.email || '').trim().toLowerCase();
-  const resetToken = (req.body.resetToken || req.body.token || '').trim().toUpperCase();
+  const resetToken = (req.body.resetToken || req.body.token || req.body.code || '').trim().toUpperCase();
   const newPassword = req.body.newPassword || req.body.password || '';
 
   if (!email || !newPassword) {

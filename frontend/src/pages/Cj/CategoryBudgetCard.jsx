@@ -1,86 +1,80 @@
-import React from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import "./CategoryBudgetCard.css";
+import { api, getUserId, onDataChanged } from "../../lib/api";
+import { INCOME_CATEGORIES, loadCategories } from "../../lib/categories";
+import { isInPeriod } from "../../components/Pauline/dashboardCalc";
+
+const COLORS = ["#c58b63", "#568c7b", "#b66b7a"];
 
 function CategoryBudgetCard() {
-  const totalLimit = 6700;
-  const totalSpent = 0;
+  const userId = getUserId();
+  const [dashboard, setDashboard] = useState(null);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    if (!userId) return;
+    try {
+      setDashboard(await api(`/api/dashboard/${userId}`));
+      setError("");
+    } catch (err) {
+      setError(err.message);
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    load();
+    return onDataChanged(load);
+  }, [load]);
+
+  // Categories (and their monthly limits) are the ones set on the Categories
+  // page; "spent" and "received" are this month's real entries.
+  const { expenseCategories, incomeCategories, totalLimit, totalSpent } = useMemo(() => {
+    const month = (dashboard?.transactions ?? []).filter((t) =>
+      isInPeriod(t.date, "monthly")
+    );
+    const sum = (type, name) =>
+      month
+        .filter((t) => t.type === type && t.category === name)
+        .reduce((total, t) => total + Number(t.amount || 0), 0);
+
+    const expenses = loadCategories(userId).map((c, i) => ({
+      name: c.name,
+      icon: c.icon,
+      limit: Number(c.limit) || 0,
+      spent: sum("expense", c.name),
+      color: COLORS[i % COLORS.length],
+    }));
+    const income = INCOME_CATEGORIES.map((c, i) => ({
+      name: c.name,
+      icon: c.icon,
+      amount: sum("income", c.name),
+      color: COLORS[i % COLORS.length],
+    }));
+
+    return {
+      expenseCategories: expenses,
+      incomeCategories: income,
+      totalLimit: expenses.reduce((t, c) => t + c.limit, 0),
+      totalSpent: expenses.reduce((t, c) => t + c.spent, 0),
+    };
+  }, [dashboard, userId]);
 
   const percentage =
-    totalLimit > 0
-      ? Math.min((totalSpent / totalLimit) * 100, 100)
-      : 0;
-
-  const expenseCategories = [
-    {
-      name: "Food",
-      icon: "🍽️",
-      limit: 3000,
-      spent: 0,
-      color: "#c58b63",
-    },
-    {
-      name: "Transportation",
-      icon: "🚌",
-      limit: 800,
-      spent: 0,
-      color: "#568c7b",
-    },
-    {
-      name: "Prepaid Load",
-      icon: "📱",
-      limit: 500,
-      spent: 0,
-      color: "#c58b63",
-    },
-    {
-      name: "School",
-      icon: "🎓",
-      limit: 1200,
-      spent: 0,
-      color: "#b66b7a",
-    },
-    {
-      name: "Wants",
-      icon: "🛍️",
-      limit: 700,
-      spent: 0,
-      color: "#b66b7a",
-    },
-    {
-      name: "Savings",
-      icon: "💰",
-      limit: 500,
-      spent: 0,
-      color: "#568c7b",
-    },
-  ];
-
-  const incomeCategories = [
-    {
-      name: "Allowance",
-      icon: "💵",
-      amount: 0,
-      color: "#568c7b",
-    },
-    {
-      name: "Sideline",
-      icon: "💼",
-      amount: 0,
-      color: "#c58b63",
-    },
-    {
-      name: "Gifts",
-      icon: "🎁",
-      amount: 0,
-      color: "#b66b7a",
-    },
-  ];
+    totalLimit > 0 ? Math.min((totalSpent / totalLimit) * 100, 100) : 0;
 
   const formatCurrency = (amount) =>
     `₱${amount.toLocaleString("en-PH")}`;
 
   return (
     <div className="category-budget-container">
+      {!userId && <p>Please log in to see your budget.</p>}
+      {error && <p role="alert">{error}</p>}
+      {dashboard?.budget && (
+        <p className="budget-description">
+          Your {dashboard.budget.period} budget from Settings:{" "}
+          {formatCurrency(dashboard.budget.limit)}
+        </p>
+      )}
       {/* Monthly spending limit and category count */}
       <div className="category-summary-row">
         <section className="budget-summary-card">

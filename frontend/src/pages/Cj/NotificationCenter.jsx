@@ -1,53 +1,140 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import "./NotificationCenter.css";
+import { api, getUserId, onDataChanged } from "../../lib/api";
+import {
+  getBudgetProgress,
+  getSavingsProgress,
+  formatPeso,
+} from "../../components/Pauline/dashboardCalc";
 
-const DEFAULT_NOTIFICATIONS = [
-  {
-    id: 1,
-    type: "transaction",
-    category: "Alerts",
-    title: "Transaction Successful",
-    message: "You spent ₱150 at GrabFood.",
-    time: "2m ago",
-    unread: true,
-  },
-  {
-    id: 2,
-    type: "savings",
-    category: "Updates",
-    title: "Savings Goal Updated",
-    message: 'Your "Travel Fund" goal is now ₱5,000.',
-    time: "1h ago",
-    unread: true,
-  },
-  {
-    id: 3,
-    type: "allowance",
-    category: "Alerts",
-    title: "Allowance Received",
-    message: "You received ₱500 allowance this week.",
-    time: "3h ago",
-    unread: false,
-  },
-  {
-    id: 4,
-    type: "budget",
-    category: "Alerts",
-    title: "Budget Reminder",
-    message: "You're 80% of the way to your monthly budget!",
-    time: "1d ago",
-    unread: false,
-  },
-  {
-    id: 5,
-    type: "feature",
-    category: "Updates",
-    title: "New Feature",
-    message: "Try out our new reports feature!",
-    time: "1d ago",
-    unread: false,
-  },
-];
+// ---- Turning real data into notifications --------------------------------
+
+const toDate = (value) =>
+  typeof value === "string" && /^\d{4}-\d{2}-\d{2} \d{2}:/.test(value)
+    ? new Date(`${value.replace(" ", "T")}Z`) // SQLite stores UTC
+    : new Date(value);
+
+const timeAgo = (value) => {
+  const minutes = Math.max(0, Math.floor((Date.now() - toDate(value)) / 60000));
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
+  return `${Math.floor(minutes / 1440)}d ago`;
+};
+
+const WAIT_DAYS = 3; // same cooling-off period as the Wishlist page
+
+// Everything below comes from the user's own data and Settings, so a
+// notification only appears when there is a real reason for it.
+export function buildNotifications(dashboard, wishlist = []) {
+  const list = [];
+  const prefs = dashboard.preferences || {};
+  const budget = dashboard.budget || { limit: 0, period: "weekly" };
+  const transactions = dashboard.transactions || [];
+  const now = new Date().toISOString();
+
+  // Budget alerts (Settings > Notification preferences > Budget alerts)
+  if (prefs.budgetAlerts !== false && Number(budget.limit) > 0) {
+    const { percent, over } = getBudgetProgress(transactions, budget);
+    const label = budget.period === "monthly" ? "monthly" : "weekly";
+    if (percent >= 100) {
+      list.push({
+        id: `budget-over-${label}-${new Date().toISOString().slice(0, 7)}`,
+        type: "budget",
+        category: "Alerts",
+        title: "Over Budget",
+        message: `You are ${formatPeso(over)} over your ${label} budget of ${formatPeso(budget.limit)}.`,
+        at: now,
+      });
+    } else if (percent >= 80) {
+      list.push({
+        id: `budget-near-${label}-${new Date().toISOString().slice(0, 7)}`,
+        type: "budget",
+        category: "Alerts",
+        title: "Budget Reminder",
+        message: `You're ${percent}% of the way to your ${label} budget!`,
+        at: now,
+      });
+    }
+  }
+
+  // Savings goal (Settings > Budget preferences > Savings target)
+  const savings = dashboard.savings || { target: 0, saved: 0 };
+  const { percent: savedPercent } = getSavingsProgress(savings);
+  if (savings.target > 0 && savings.saved > 0) {
+    list.push({
+      id: `savings-${savedPercent >= 100 ? "done" : "progress"}`,
+      type: "savings",
+      category: "Updates",
+      title: savedPercent >= 100 ? "Savings Goal Reached" : "Savings Goal Progress",
+      message:
+        savedPercent >= 100
+          ? `You reached your ${formatPeso(savings.target)} savings goal.`
+          : `You saved ${formatPeso(savings.saved)} of ${formatPeso(savings.target)} (${savedPercent}%).`,
+      at: now,
+    });
+  }
+
+  // Impulse purchase reminders (wishlist items still in the cooling-off period)
+  if (prefs.impulseReminders !== false) {
+    wishlist
+      .filter((i) => (Date.now() - toDate(i.addedAt)) / 86400000 < WAIT_DAYS)
+      .forEach((i) =>
+        list.push({
+          id: `wish-${i.id}`,
+          type: "savings",
+          category: "Updates",
+          title: "Wait Before You Buy",
+          message: `"${i.name}" (${formatPeso(i.price)}) is still in its ${WAIT_DAYS}-day cooling-off period.`,
+          at: toDate(i.addedAt).toISOString(),
+        })
+      );
+  }
+
+  // Weekly report reminder
+  if (prefs.reportReminders !== false && transactions.length > 0) {
+    const monday = new Date();
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    list.push({
+      id: `report-${monday.toISOString().slice(0, 10)}`,
+      type: "feature",
+      category: "Updates",
+      title: "Weekly Report",
+      message: "Your weekly spending report is ready in Analytics.",
+      at: monday.toISOString(),
+    });
+  }
+
+  // Recent entries
+  transactions.slice(0, 10).forEach((t) =>
+    list.push({
+      id: `tx-${t.id}`,
+      type: t.type === "income" ? "allowance" : "transaction",
+      category: "Alerts",
+      title: t.type === "income" ? "Income Received" : "Expense Recorded",
+      message:
+        t.type === "income"
+          ? `You received ${formatPeso(t.amount)} (${t.category}).`
+          : `You spent ${formatPeso(t.amount)} on ${t.category}.`,
+      at: t.created_at || `${t.date}T00:00:00`,
+    })
+  );
+
+  return list
+    .sort((a, b) => toDate(b.at) - toDate(a.at))
+    .map((n) => ({ ...n, time: timeAgo(n.at) }));
+}
+
+const readKey = (userId) => `tigom_read_notifications_v1_${userId || "guest"}`;
+
+const loadRead = (userId) => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(readKey(userId)));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+};
 
 function NotificationIcon({ type }) {
   const common = {
@@ -104,10 +191,51 @@ function NotificationIcon({ type }) {
 export default function NotificationCenter({
   onClose,
   onViewAll,
-  notifications: initialNotifications = DEFAULT_NOTIFICATIONS,
+  notifications: override,
 }) {
+  const userId = getUserId();
   const [activeTab, setActiveTab] = useState("All");
-  const [notifications, setNotifications] = useState(initialNotifications);
+  const [items, setItems] = useState(override || []);
+  const [readIds, setReadIds] = useState(() => loadRead(userId));
+  const [loading, setLoading] = useState(!override && Boolean(userId));
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    if (override || !userId) return;
+    try {
+      const dashboard = await api(`/api/dashboard/${userId}`);
+      const wishlist = await api(`/api/wishlist/${userId}`).catch(() => []);
+      setItems(buildNotifications(dashboard, wishlist));
+      setError("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [override, userId]);
+
+  useEffect(() => {
+    load();
+    return onDataChanged(load);
+  }, [load]);
+
+  const saveRead = (ids) => {
+    setReadIds(ids);
+    try {
+      localStorage.setItem(readKey(userId), JSON.stringify(ids));
+    } catch {
+      // Storage unavailable: read marks just won't be remembered
+    }
+  };
+
+  const notifications = useMemo(
+    () =>
+      items.map((item) => ({
+        ...item,
+        unread: override ? item.unread : !readIds.includes(item.id),
+      })),
+    [items, readIds, override]
+  );
 
   const unreadCount = notifications.filter((item) => item.unread).length;
 
@@ -116,18 +244,11 @@ export default function NotificationCenter({
     return notifications.filter((item) => item.category === activeTab);
   }, [activeTab, notifications]);
 
-  const markAllAsRead = () => {
-    setNotifications((current) =>
-      current.map((item) => ({ ...item, unread: false }))
-    );
-  };
+  const markAllAsRead = () =>
+    saveRead([...new Set([...readIds, ...items.map((item) => item.id)])]);
 
   const markAsRead = (id) => {
-    setNotifications((current) =>
-      current.map((item) =>
-        item.id === id ? { ...item, unread: false } : item
-      )
-    );
+    if (!readIds.includes(id)) saveRead([...readIds, id]);
   };
 
   return (
@@ -220,8 +341,21 @@ export default function NotificationCenter({
           ) : (
             <div className="notification-center__empty">
               <span className="notification-center__empty-icon">✓</span>
-              <strong>You're all caught up!</strong>
-              <span>No notifications in this category.</span>
+              <strong>
+                {loading
+                  ? "Loading..."
+                  : !userId
+                    ? "Please log in"
+                    : error
+                      ? "Could not load notifications"
+                      : "You're all caught up!"}
+              </strong>
+              <span>
+                {error ||
+                  (userId
+                    ? "No notifications in this category."
+                    : "Log in to see your notifications.")}
+              </span>
             </div>
           )}
         </div>
@@ -242,7 +376,7 @@ export default function NotificationCenter({
           <button
             className="notification-center__view-all"
             type="button"
-            onClick={onViewAll}
+            onClick={onViewAll || (() => setActiveTab("All"))}
           >
             View all notifications
             <span aria-hidden="true">→</span>

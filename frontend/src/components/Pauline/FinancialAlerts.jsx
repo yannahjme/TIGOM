@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+<<<<<<< HEAD
 
 export default function FinancialAlerts({ alerts }) {
   return (
@@ -6,6 +7,13 @@ export default function FinancialAlerts({ alerts }) {
       <div className="card-head">
         <h2 id="alerts-heading" className="card-label">Alerts</h2>
         {/* connected from App.js /notifications (Cj's NotificationCenter.jsx) */}
+=======
+export default function FinancialAlerts({ alerts }) {
+  return (
+    <section className="card alerts-card" aria-labelledby="alerts-heading">
+      <div className="card__head">
+        <h2 id="alerts-heading" className="card__eyebrow">Alerts</h2>
+>>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
         <Link to="/notifications" className="link">View all</Link>
       </div>
 

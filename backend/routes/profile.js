@@ -23,7 +23,12 @@ router.get('/:userId', async (req, res) => {
     }
 
     const expenseSummary = await db.get(
+<<<<<<< HEAD
       "SELECT COALESCE(SUM(amount), 0) AS total_expenses FROM transactions WHERE user_id = ? AND type = 'expense'",
+=======
+      `SELECT COALESCE(SUM(amount), 0) AS total_expenses
+       FROM transactions WHERE user_id = ? AND type = 'expense' AND category <> 'Savings'`,
+>>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
       [userId]
     );
 
