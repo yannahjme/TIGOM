@@ -5,10 +5,9 @@ import { api, notifyDataChanged, onDataChanged } from "../../lib/api";
 import { loadSavedAvatar, saveAvatarForUser } from "../../utils/avatarStorage";
 
 const API_BASE = "http://localhost:3001";
-const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB raw file cap before cropping
-const OUTPUT_AVATAR_SIZE = 320; // px square output
-const CROP_VIEWPORT_SIZE = 260; // px interactive crop box
-
+const MAX_FILE_BYTES = 4 * 1024 * 1024;
+const OUTPUT_AVATAR_SIZE = 320;
+const CROP_VIEWPORT_SIZE = 260; 
 function getStoredUser() {
   try {
     const raw =
@@ -123,7 +122,6 @@ export default function ProfileInformation({ onOpenNotifications }) {
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Cropper modal state
   const [cropModal, setCropModal] = useState({
     open: false,
     image: null,
@@ -146,10 +144,8 @@ export default function ProfileInformation({ onOpenNotifications }) {
     };
   });
 
-  // Live figures for the four boxes (all from the backend)
   const [stats, setStats] = useState(null);
 
-  // SQLite saves UTC like "2026-12-15 12:50:33"; show it as a local date
   const formatJoined = (value) => {
     if (!value) return "—";
     const date = new Date(
@@ -209,7 +205,7 @@ export default function ProfileInformation({ onOpenNotifications }) {
         }));
       })
       .catch(() => {
-        // Keep per-account stored avatar if backend profile endpoint is offline
+
       });
   }, []);
 
@@ -226,7 +222,7 @@ export default function ProfileInformation({ onOpenNotifications }) {
         school: settings.school || prev.school,
       }));
     } catch {
-      // Keep what is shown if the backend is offline
+
     }
   }, [userIdForStats]);
 
@@ -264,7 +260,7 @@ export default function ProfileInformation({ onOpenNotifications }) {
         sessionStorage.setItem("tigomUser", JSON.stringify(merged));
       }
     } catch {
-      // Ignore storage errors if already saved per-account
+
     }
   };
 
@@ -457,7 +453,7 @@ export default function ProfileInformation({ onOpenNotifications }) {
           },
         });
       } catch {
-        // Ignore backend error if offline
+
       }
     }
 
