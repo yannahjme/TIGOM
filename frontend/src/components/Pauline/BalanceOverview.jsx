@@ -3,7 +3,7 @@ import { formatPeso } from "./dashboardCalc";
 
 export default function BalanceOverview({ total, accounts }) {
   return (
-    <section className="card hero" aria-labelledby="balance-heading">
+    <section className="card" aria-labelledby="balance-heading">
       <div className="balance-top">
         <h2 id="balance-heading" className="card-label">Total balance</h2>
         <span className="balance-count">
@@ -14,10 +14,10 @@ export default function BalanceOverview({ total, accounts }) {
       <p className="balance-total">{formatPeso(total)}</p>
 
       {accounts.length === 0 ? (
-        <p className="empty inverse">
+        <p className="empty">
           No accounts yet.{" "}
           {/* connected from App.js /account-overview (Ramil's accountoverview.jsx) */}
-          <Link to="/account-overview" className="link inverse">
+          <Link to="/account-overview" className="link">
             Add one in Accounts
           </Link>
           .

@@ -26,13 +26,6 @@ const EMPTY_DATA = {
   wishlistWaitingCount: 0,
 };
 
-const formatToday = () =>
-  new Date().toLocaleDateString("en-PH", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
-
 // connected from Ramil's login.jsx (tigomUser stored in localStorage/sessionStorage)
 function getStoredUser() {
   try {
@@ -71,7 +64,6 @@ export default function Dashboard({ data: propData }) {
   const user = getStoredUser();
   const userId = user?.id || user?.user_id;
 
-  const [today] = useState(formatToday);
   const [period, setPeriod] = useState("weekly");
   const [data, setData] = useState(EMPTY_DATA);
   const [loading, setLoading] = useState(() => !propData && Boolean(userId));
@@ -205,11 +197,11 @@ export default function Dashboard({ data: propData }) {
     <div className="dashboard">
       <div className="dashboard-shell">
         <header className="dashboard-header">
-          <p className="dashboard-brand">Tigom</p>
-          <div className="dashboard-title-row">
-            <h1>Dashboard</h1>
-            <span className="dashboard-date">{today}</span>
-          </div>
+          <p className="dashboard-brand">Overview</p>
+          <h1>Dashboard</h1>
+          <p className="dashboard-subtitle">
+            Track your balance, spending, budget, and alerts at a glance.
+          </p>
         </header>
 
         {!propData && !userId && (
