@@ -8,14 +8,13 @@ import { uuidv4 } from "../../../utils/uuid";
 const API_BASE = "http://localhost:3001";
 
 const SLICE_COLORS = [
-  "#c26d12", // warm amber/orange
-  "#15803d", // emerald green
-  "#0f766e", // teal
-  "#b45309", // ochre
-  "#4d7c0f", // olive
+  "#c26d12",
+  "#15803d",
+  "#0f766e",
+  "#b45309",
+  "#4d7c0f",
 ];
 
-// Read "YYYY-MM-DD" as a local date, not UTC
 const toLocalDate = (value) => {
   if (!value) return null;
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
@@ -51,7 +50,6 @@ export default function Analytics() {
   const [source, setSource] = useState(() => (userId ? "loading" : "logged-out"));
   const [breathingKey, setBreathingKey] = useState(null);
 
-  // Split bill state
   const [totalBill, setTotalBill] = useState(1200);
   const [peopleCount, setPeopleCount] = useState(4);
   const [serviceChargePct, setServiceChargePct] = useState(10);
@@ -79,7 +77,7 @@ export default function Analytics() {
           setExpenses(Array.isArray(rows) ? rows : []);
           setSource("server");
         })
-        // Never show made-up numbers to a logged-in user
+
         .catch(() => {
           if (cancelled) return;
           setExpenses([]);
@@ -104,7 +102,6 @@ export default function Analytics() {
     const categories = groupByCategory(thisMonthList);
     const topCategory = categories[0]?.name || "None yet";
 
-    // Current 7 days vs previous 7 days
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const sevenDaysAgo = new Date(startOfToday);
     sevenDaysAgo.setDate(startOfToday.getDate() - 6);
@@ -125,7 +122,6 @@ export default function Analytics() {
     const currentWeekTotal = sumAmounts(currentWeekList);
     const previousWeekTotal = sumAmounts(previousWeekList);
 
-    // Discretionary / impulse expense count in last 7 days
     const impulseCount = currentWeekList.filter((e) => {
       const text = `${e?.category || ""} ${e?.note || ""} ${e?.title || ""}`.toLowerCase();
       return (
@@ -136,7 +132,6 @@ export default function Analytics() {
       );
     }).length;
 
-    // Streak of days without impulse/discretionary spending
     let streakDays = 0;
     for (let offset = 0; offset < 30; offset += 1) {
       const checkDay = new Date(startOfToday);
