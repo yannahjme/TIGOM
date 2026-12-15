@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import BalanceOverview from "../../components/Pauline/BalanceOverview";
 import SpendingSummary from "../../components/Pauline/SpendingSummary";
 import BudgetSavings from "../../components/Pauline/BudgetSavings";
 import FinancialAlerts from "../../components/Pauline/FinancialAlerts";
+import RecentExpenses from "../../components/Pauline/RecentExpenses";
 import {
   getAlerts,
   getBudgetProgress,
@@ -10,15 +12,8 @@ import {
   getSpent,
   getTotalBalance,
 } from "../../components/Pauline/dashboardCalc";
-import { api, getUserId, onDataChanged } from "../../lib/api";
+import { api, getStoredUser, getUserId, onDataChanged } from "../../lib/api";
 import "./Dashboard.css";
-
-const formatToday = () =>
-  new Date().toLocaleDateString("en-PH", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
 
 const EMPTY = {
   accounts: [],
@@ -28,37 +23,48 @@ const EMPTY = {
   preferences: { budgetAlerts: true },
 };
 
-// Pass `data` only to preview the page with fixed numbers; normally the
-// dashboard loads the logged-in user's real figures from the backend.
 export default function Dashboard({ data: preview }) {
+  const user = getStoredUser();
   const userId = getUserId();
+
   const [period, setPeriod] = useState("weekly");
   const [data, setData] = useState(preview ?? EMPTY);
-  const [state, setState] = useState(preview || !userId ? "ready" : "loading");
+  const [loading, setLoading] = useState(() => !preview && Boolean(userId));
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
+  // Load on open, and refresh automatically when another page saves data
+  // connected from backend/routes/dashboard.js via frontend/src/lib/api.js
+  useEffect(() => {
     if (preview || !userId) return;
-    try {
-      setData({ ...EMPTY, ...(await api(`/api/dashboard/${userId}`)) });
-      setError("");
-      setState("ready");
-    } catch (err) {
-      setError(err.message);
-      setState("ready");
+
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const next = await api(`/api/dashboard/${userId}`);
+        if (cancelled) return;
+        setData({ ...EMPTY, ...next });
+        setError("");
+      } catch (err) {
+        if (!cancelled) setError(err.message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     }
+
+    load();
+    const stop = onDataChanged(load);
+    return () => {
+      cancelled = true;
+      stop();
+    };
   }, [preview, userId]);
 
-  // Load on open, and again whenever another page saves money data or settings
-  useEffect(() => {
-    load();
-    return onDataChanged(load);
-  }, [load]);
-
-  const accounts = data.accounts ?? [];
-  const transactions = data.transactions ?? [];
-  const budget = data.budget ?? EMPTY.budget;
-  const savings = data.savings ?? EMPTY.savings;
+  const active = preview ?? data;
+  const accounts = active.accounts ?? [];
+  const transactions = active.transactions ?? [];
+  const budget = active.budget ?? EMPTY.budget;
+  const savings = active.savings ?? EMPTY.savings;
 
   const totalBalance = getTotalBalance(accounts);
   const spent = getSpent(transactions, period);
@@ -66,30 +72,56 @@ export default function Dashboard({ data: preview }) {
   const savingsProgress = getSavingsProgress(savings);
   const alerts = getAlerts(
     budgetProgress.percent,
-    data.preferences?.budgetAlerts !== false
+    active.preferences?.budgetAlerts !== false
   );
 
+  const recentExpenses = transactions
+    .filter((t) => t.type === "expense" && t.category !== "Savings")
+    .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
+    .slice(0, 5);
+
+  const displayName = user?.full_name || user?.fullname || user?.name || "";
+
   return (
-    <main className="dashboard">
-      <div className="dashboard__shell">
-        <header className="dashboard__header">
-          <p className="dashboard__eyebrow">Tigom</p>
-          <div className="dashboard__title-row">
+    <div className="dashboard">
+      <div className="dashboard-shell">
+        <header className="dashboard-header">
+          <div>
+            <p className="dashboard-brand">Overview</p>
             <h1>Dashboard</h1>
-            <span className="dashboard__date">{formatToday()}</span>
+            <p className="dashboard-subtitle">
+              {displayName
+                ? `Welcome back, ${displayName}. Here's your spending and budget overview.`
+                : "Track your balance, spending, budget, and alerts at a glance."}
+            </p>
           </div>
+
+          {/* connected from App.js /add-expense (Ramil's addexpense.jsx) */}
+          <Link to="/add-expense" className="btn-primary">
+            + Add Expense
+          </Link>
         </header>
 
-        {!userId && !preview && (
-          <p className="empty">Please log in to see your dashboard.</p>
+        {!preview && !userId && (
+          <div className="dashboard-banner" role="status">
+            <span>Log in to view your accounts, budget, and expenses.</span>
+            <Link to="/login" className="link">
+              Log in
+            </Link>
+          </div>
         )}
-        {error && <p className="empty" role="alert">{error}</p>}
 
-        {state === "loading" ? (
-          <p className="empty">Loading your dashboard...</p>
+        {error && (
+          <div className="dashboard-banner danger" role="alert">
+            <span>{error}</span>
+          </div>
+        )}
+
+        {loading ? (
+          <p className="muted">Loading dashboard...</p>
         ) : (
-          <div className="dashboard__layout">
-            <div className="dashboard__primary">
+          <div className="dashboard-layout">
+            <div className="dashboard-primary">
               <BalanceOverview total={totalBalance} accounts={accounts} />
               <BudgetSavings
                 budget={budget}
@@ -99,17 +131,18 @@ export default function Dashboard({ data: preview }) {
               />
             </div>
 
-            <div className="dashboard__secondary">
+            <div className="dashboard-secondary">
               <SpendingSummary
                 spent={spent}
                 period={period}
                 onPeriodChange={setPeriod}
               />
               <FinancialAlerts alerts={alerts} />
+              <RecentExpenses expenses={recentExpenses} />
             </div>
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }
