@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { formatPeso } from "./dashboardCalc";
 
 const PERIODS = [
@@ -9,12 +8,11 @@ const PERIODS = [
 
 export default function SpendingSummary({ spent, period, onPeriodChange }) {
   const current = PERIODS.find((p) => p.value === period) || PERIODS[0];
-  const label = current.label.toLowerCase();
 
   return (
-    <section className="card" aria-labelledby="spending-heading">
-      <div className="card-head">
-        <h2 id="spending-heading" className="card-label">Spending</h2>
+    <section className="card spending" aria-labelledby="spending-heading">
+      <div className="card__head">
+        <h2 id="spending-heading" className="card__eyebrow">Spending</h2>
 
         <div className="tabs" role="tablist" aria-label="Spending period">
           {PERIODS.map((p) => (
@@ -23,7 +21,7 @@ export default function SpendingSummary({ spent, period, onPeriodChange }) {
               type="button"
               role="tab"
               aria-selected={p.value === period}
-              className={p.value === period ? "tab active" : "tab"}
+              className={p.value === period ? "tab tab--active" : "tab"}
               onClick={() => onPeriodChange(p.value)}
             >
               {p.label}
@@ -32,15 +30,13 @@ export default function SpendingSummary({ spent, period, onPeriodChange }) {
         </div>
       </div>
 
-      <div className="spending-body">
-        <p className="spending-total">{formatPeso(spent)}</p>
-        <div className="spending-foot">
-          <p className="muted">
-            {spent === 0 ? `No spending this ${label} yet.` : `Spent this ${label}`}
-          </p>
-          {/* connected from App.js /analytics (Von's analytics.jsx) */}
-          <Link to="/analytics" className="link">Analytics</Link>
-        </div>
+      <div className="spending__body">
+        <p className="spending__total">{formatPeso(spent)}</p>
+        <p className="muted">
+          {spent === 0
+            ? `No spending this ${current.label.toLowerCase()} yet.`
+            : `Spent this ${current.label.toLowerCase()}`}
+        </p>
       </div>
     </section>
   );

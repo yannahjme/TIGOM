@@ -35,16 +35,6 @@ router.get('/:userId', async (req, res) => {
       [userId]
     );
 
-<<<<<<< HEAD
-    const [[expenseTotals]] = await db.query(
-      "SELECT COALESCE(SUM(amount), 0) AS total_spent, COUNT(*) AS expense_count FROM transactions WHERE user_id = ? AND type = 'expense'",
-      [userId]
-    );
-
-    const [recentExpenses] = await db.query(
-      "SELECT transaction_id AS id, type, title, category, amount, note, date, created_at FROM transactions WHERE user_id = ? AND type = 'expense' ORDER BY date DESC, transaction_id DESC LIMIT 5",
-      [userId]
-=======
     const totals = await db.get(
       `SELECT
          COALESCE(SUM(CASE WHEN type = 'expense' AND category <> ? THEN amount END), 0) AS total_spent,
@@ -53,7 +43,6 @@ router.get('/:userId', async (req, res) => {
          COUNT(*) AS entry_count
        FROM transactions WHERE user_id = ?`,
       [SAVINGS_CATEGORY, SAVINGS_CATEGORY, userId]
->>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
     );
 
     res.json({

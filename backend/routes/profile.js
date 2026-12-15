@@ -23,18 +23,38 @@ router.get('/:userId', async (req, res) => {
     }
 
     const expenseSummary = await db.get(
-<<<<<<< HEAD
-      "SELECT COALESCE(SUM(amount), 0) AS total_expenses FROM transactions WHERE user_id = ? AND type = 'expense'",
-=======
       `SELECT COALESCE(SUM(amount), 0) AS total_expenses
        FROM transactions WHERE user_id = ? AND type = 'expense' AND category <> 'Savings'`,
->>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
+      [userId]
+    );
+
+    const monthSummary = await db.get(
+      `SELECT COALESCE(SUM(amount), 0) AS spent
+       FROM transactions
+       WHERE user_id = ? AND type = 'expense' AND category <> 'Savings'
+         AND transaction_date >= date('now', 'localtime', 'start of month')`,
       [userId]
     );
 
     const accountSummary = await db.get(
-      'SELECT COALESCE(SUM(balance), 0) AS total_balance FROM accounts WHERE user_id = ?',
+      'SELECT COALESCE(SUM(balance), 0) AS total_balance, COUNT(*) AS accounts FROM accounts WHERE user_id = ?',
       [userId]
+    );
+
+    const entries = await db.get(
+      'SELECT COUNT(*) AS n FROM transactions WHERE user_id = ?',
+      [userId]
+    );
+
+    const goals = await db.get('SELECT COUNT(*) AS n FROM wishlist WHERE user_id = ?', [userId]);
+
+    // No-spend streak: whole days since the last expense (or since joining)
+    const last = await db.get(
+      `SELECT CAST(julianday(date('now', 'localtime')) - julianday(
+                COALESCE((SELECT MAX(transaction_date) FROM transactions
+                          WHERE user_id = ? AND type = 'expense' AND category <> 'Savings'),
+                         date(?, 'localtime'))) AS INTEGER) AS days`,
+      [userId, user.created_at]
     );
 
     res.json({
@@ -51,6 +71,11 @@ router.get('/:userId', async (req, res) => {
       stats: {
         totalExpenses: Number(expenseSummary?.total_expenses) || 0,
         totalBalance: Number(accountSummary?.total_balance) || 0,
+        spentThisMonth: Number(monthSummary?.spent) || 0,
+        noSpendStreakDays: Math.max(0, Number(last?.days) || 0),
+        savingsGoalsCount: goals?.n || 0,
+        transactionsCount: entries?.n || 0,
+        accountsCount: accountSummary?.accounts || 0,
       },
     });
   } catch (err) {

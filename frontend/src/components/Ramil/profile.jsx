@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { api, notifyDataChanged, onDataChanged } from "../../lib/api";
 
 const API_BASE = "http://localhost:3001";
 
@@ -27,12 +28,26 @@ export default function ProfileInformation() {
     const saved = getStoredUser();
     return {
       id: saved?.id || saved?.user_id || null,
-      name: saved?.full_name || saved?.fullname || saved?.name || "Ramil Putrido",
-      email: saved?.email || "ramil@email.com",
-      school: saved?.school || "Northwestern Visayan Colleges",
-      joined: saved?.joined || saved?.created_at || "December 9, 2026",
+      name: saved?.full_name || saved?.fullname || saved?.name || "",
+      email: saved?.email || "",
+      school: saved?.school || "",
+      joined: saved?.joined || saved?.created_at || "",
     };
   });
+
+  // Live figures for the four boxes (all from the backend)
+  const [stats, setStats] = useState(null);
+
+  // SQLite saves UTC like "2026-12-15 12:50:33"; show it as a local date
+  const formatJoined = (value) => {
+    if (!value) return "—";
+    const date = new Date(
+      /^\d{4}-\d{2}-\d{2} \d/.test(value) ? `${value.replace(" ", "T")}Z` : value
+    );
+    return Number.isNaN(date.getTime())
+      ? String(value)
+      : date.toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" });
+  };
 
   useEffect(() => {
     const saved = getStoredUser();
@@ -70,6 +85,26 @@ export default function ProfileInformation() {
       });
   }, []);
 
+  const userIdForStats = profile.id;
+
+  const loadStats = useCallback(async () => {
+    if (!userIdForStats) return;
+    try {
+      const data = await api(`/api/profile/${userIdForStats}`);
+      setStats(data.stats);
+      const settings = await api(`/api/settings/${userIdForStats}`);
+      // School is kept in Settings (same value the Settings page edits)
+      setProfile((prev) => ({ ...prev, school: settings.school || prev.school }));
+    } catch {
+      // Keep what is shown if the backend is offline
+    }
+  }, [userIdForStats]);
+
+  useEffect(() => {
+    loadStats();
+    return onDataChanged(loadStats);
+  }, [loadStats]);
+
   const handleChange = (e) => {
     setErrorMessage("");
     setStatusMessage("");
@@ -97,45 +132,33 @@ export default function ProfileInformation() {
     setStatusMessage("");
 
     try {
-      const payload = {
-        id: profile.id,
-        full_name: profile.name,
-        name: profile.name,
-        email: profile.email,
-        school: profile.school,
-      };
+      if (!profile.id) throw new Error("Please log in again.");
 
-      const endpoint = profile.id
-        ? `${API_BASE}/api/profile/${profile.id}`
-        : `${API_BASE}/api/profile`;
-
-      const res = await fetch(endpoint, {
+      const { user: updatedUser } = await api(`/api/profile/${profile.id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: {
+          full_name: profile.name,
+          email: profile.email,
+          currency: getStoredUser()?.currency || "PHP",
+        },
+      });
+      await api(`/api/settings/${profile.id}`, {
+        method: "PUT",
+        body: { school: profile.school },
       });
 
-      if (res.ok) {
-        const data = await res.json().catch(() => ({}));
-        const updatedUser = data?.user || data || {};
-        const nextProfile = {
-          ...profile,
-          name: updatedUser.full_name || updatedUser.name || profile.name,
-          email: updatedUser.email || profile.email,
-          school: updatedUser.school || profile.school,
-        };
-        setProfile(nextProfile);
-        persistLocalUser(nextProfile);
-        setStatusMessage("Profile saved.");
-      } else {
-        persistLocalUser(profile);
-        setStatusMessage("Saved locally.");
-      }
+      const nextProfile = {
+        ...profile,
+        name: updatedUser.full_name || profile.name,
+        email: updatedUser.email || profile.email,
+      };
+      setProfile(nextProfile);
+      persistLocalUser(nextProfile);
+      setStatusMessage("Profile saved.");
       setEditing(false);
-    } catch {
-      persistLocalUser(profile);
-      setStatusMessage("Saved locally (backend unreachable).");
-      setEditing(false);
+      notifyDataChanged();
+    } catch (err) {
+      setErrorMessage(err.message);
     } finally {
       setSaving(false);
     }
@@ -158,6 +181,11 @@ export default function ProfileInformation() {
   const isProfileComplete = Boolean(
     profile.name.trim() && profile.email.trim() && profile.school.trim()
   );
+
+  const peso = (n) =>
+    `₱${Number(n || 0).toLocaleString("en-PH", { maximumFractionDigits: 2 })}`;
+  const days = stats?.noSpendStreakDays ?? 0;
+  const dash = (value) => (stats ? value : "—");
 
   return (
     <main className="p-6 sm:p-10">
@@ -245,10 +273,12 @@ export default function ProfileInformation() {
 
                     <p className="text-gray-500">{profile.email}</p>
 
-                    <p className="text-gray-500">{profile.school}</p>
+                    <p className="text-gray-500">
+                      {profile.school || "No school added yet"}
+                    </p>
 
                     <p className="text-gray-500 text-sm">
-                      Joined {profile.joined}
+                      Joined {formatJoined(profile.joined)}
                     </p>
                   </>
                 )}
@@ -289,22 +319,22 @@ export default function ProfileInformation() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="bg-gray-100 p-5 rounded-2xl">
               <p className="text-sm text-gray-500">Spending This Month</p>
-              <h3 className="text-3xl font-bold mt-2 text-gray-900">₱0</h3>
+              <h3 className="text-3xl font-bold mt-2 text-gray-900">{dash(peso(stats?.spentThisMonth))}</h3>
             </div>
 
             <div className="bg-gray-100 p-5 rounded-2xl">
               <p className="text-sm text-gray-500">Current Balance</p>
-              <h3 className="text-3xl font-bold mt-2 text-gray-900">₱365</h3>
+              <h3 className="text-3xl font-bold mt-2 text-gray-900">{dash(peso(stats?.totalBalance))}</h3>
             </div>
 
             <div className="bg-gray-100 p-5 rounded-2xl">
               <p className="text-sm text-gray-500">No-Spend Streak</p>
-              <h3 className="text-3xl font-bold mt-2 text-gray-900">17 Days</h3>
+              <h3 className="text-3xl font-bold mt-2 text-gray-900">{dash(`${days} ${days === 1 ? "Day" : "Days"}`)}</h3>
             </div>
 
             <div className="bg-gray-100 p-5 rounded-2xl">
               <p className="text-sm text-gray-500">Savings Goals</p>
-              <h3 className="text-3xl font-bold mt-2 text-gray-900">3</h3>
+              <h3 className="text-3xl font-bold mt-2 text-gray-900">{dash(stats?.savingsGoalsCount)}</h3>
             </div>
           </div>
         </div>
@@ -321,9 +351,10 @@ export default function ProfileInformation() {
 
           <div className="space-y-4 text-gray-800">
             <div>✅ Account Created</div>
-            <div>✅ Email Verified</div>
             <div>{isProfileComplete ? "✅" : "⭕"} Complete Profile</div>
-            <div>⭕ Add First Expense</div>
+            <div>{stats?.accountsCount > 0 ? "✅" : "⭕"} Add a Wallet</div>
+            <div>{stats?.transactionsCount > 0 ? "✅" : "⭕"} Add First Entry</div>
+            <div>{stats?.savingsGoalsCount > 0 ? "✅" : "⭕"} Add a Savings Goal</div>
           </div>
         </div>
       </div>
@@ -341,7 +372,7 @@ export default function ProfileInformation() {
 
         <button
           type="button"
-          onClick={() => navigate("/dashboard")}
+          onClick={() => navigate("/budget-management")}
           className="bg-white border rounded-2xl p-6 hover:shadow text-left cursor-pointer"
         >
           <h3 className="font-bold text-xl text-gray-900">Budget & Allowance</h3>
@@ -350,7 +381,7 @@ export default function ProfileInformation() {
 
         <button
           type="button"
-          onClick={() => navigate("/dashboard")}
+          onClick={() => navigate("/savings")}
           className="bg-white border rounded-2xl p-6 hover:shadow text-left cursor-pointer"
         >
           <h3 className="font-bold text-xl text-gray-900">Savings Goals</h3>

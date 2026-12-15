@@ -3,9 +3,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import { api, getUserId, notifyDataChanged, onDataChanged } from "../../lib/api";
 import "./Transactions.css";
 
-// [Dashboard/Transactions integration] Point requests to the Express backend (no Vite proxy configured)
-const API_URL = "http://localhost:3001";
-
 const Transactions = () => {
   const [transactions, setTransactions] = useState([]);
   const [search, setSearch] = useState("");
@@ -15,18 +12,7 @@ const Transactions = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-<<<<<<< HEAD
-  // [Dashboard/Transactions integration] Read logged-in user from tigomUser (matches Ramil's login.jsx)
-  const storedUser = JSON.parse(
-    localStorage.getItem("tigomUser") ||
-      sessionStorage.getItem("tigomUser") ||
-      localStorage.getItem("user") ||
-      "null"
-  );
-  const userId = storedUser?.id || storedUser?.user_id || storedUser?.userId;
-=======
   const userId = getUserId();
->>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
 
   // Fetch transaction history (and again whenever another page changes data)
   useEffect(() => {
@@ -40,23 +26,10 @@ const Transactions = () => {
       }
 
       try {
-<<<<<<< HEAD
-        // [Dashboard/Transactions integration] Use backend API_URL for GET /api/transactions/:userId
-        const response = await axios.get(
-          `${API_URL}/api/transactions/${userId}`
-        );
-
-        setTransactions(
-          Array.isArray(response.data)
-            ? response.data
-            : response.data.transactions || []
-        );
-=======
         const rows = await api(`/api/transactions/${userId}`);
         if (cancelled) return;
         setTransactions(rows);
         setError("");
->>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
       } catch (err) {
         if (!cancelled) setError(err.message);
       } finally {
@@ -137,30 +110,6 @@ const Transactions = () => {
     e.preventDefault();
 
     try {
-<<<<<<< HEAD
-      const id = editingTransaction._id || editingTransaction.id;
-
-      const updatedData = {
-        ...editingTransaction,
-        // [Dashboard/Transactions integration] Include user_id so backend verifies ownership on update
-        user_id: userId,
-        amount: Number(editingTransaction.amount),
-      };
-
-      // [Dashboard/Transactions integration] Use backend API_URL for PUT /api/transactions/:id
-      const response = await axios.put(
-        `${API_URL}/api/transactions/${id}`,
-        updatedData
-      );
-
-      const savedTransaction = response.data.transaction || response.data;
-
-      setTransactions((prev) =>
-        prev.map((t) =>
-          (t._id || t.id) === id ? savedTransaction : t
-        )
-      );
-=======
       const id = editingTransaction.id;
       const { transaction } = await api(`/api/transactions/${id}`, {
         method: "PUT",
@@ -173,7 +122,6 @@ const Transactions = () => {
           note: editingTransaction.title,
         },
       });
->>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
 
       setTransactions((prev) => prev.map((t) => (t.id === id ? transaction : t)));
       setEditingTransaction(null);

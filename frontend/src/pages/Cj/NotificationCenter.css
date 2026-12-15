@@ -373,3 +373,7 @@
     font-size: 19px;
   }
 }
+.notification-center__view-all:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

@@ -12,7 +12,6 @@ const dashboardRoutes = require('./routes/dashboard');
 const wishlistRoutes = require('./routes/wishlist');
 const settingsRoutes = require('./routes/settings');
 const reportsRoutes = require('./routes/reports');
-const transactionsRoutes = require('./routes/transactions');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -42,7 +41,6 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/reports', reportsRoutes);
-app.use('/api/transactions', transactionsRoutes);
 
 // Unknown API paths answer with JSON (not an HTML error page)
 app.use('/api', (req, res) => res.status(404).json({ message: 'Not found.' }));

@@ -67,9 +67,9 @@ export default function NavigationBar() {
     currentUser?.full_name ||
     currentUser?.fullname ||
     currentUser?.name ||
-    "Ramil Putrido";
-  const displayEmail = currentUser?.email || "ramil@email.com";
-  const initials = displayName.trim().charAt(0).toUpperCase() || "R";
+    "Guest";
+  const displayEmail = currentUser?.email || "";
+  const initials = displayName.trim().charAt(0).toUpperCase() || "G";
 
   const handleLogout = () => {
     localStorage.removeItem("isLoggedIn");

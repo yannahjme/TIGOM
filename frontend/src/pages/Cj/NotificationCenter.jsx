@@ -195,6 +195,7 @@ export default function NotificationCenter({
 }) {
   const userId = getUserId();
   const [activeTab, setActiveTab] = useState("All");
+  const [showAll, setShowAll] = useState(false);
   const [items, setItems] = useState(override || []);
   const [readIds, setReadIds] = useState(() => loadRead(userId));
   const [loading, setLoading] = useState(!override && Boolean(userId));
@@ -239,10 +240,18 @@ export default function NotificationCenter({
 
   const unreadCount = notifications.filter((item) => item.unread).length;
 
-  const visibleNotifications = useMemo(() => {
-    if (activeTab === "All") return notifications;
-    return notifications.filter((item) => item.category === activeTab);
-  }, [activeTab, notifications]);
+  const PREVIEW_COUNT = 5;
+  const filtered = useMemo(
+    () =>
+      activeTab === "All"
+        ? notifications
+        : notifications.filter((item) => item.category === activeTab),
+    [activeTab, notifications]
+  );
+  // The panel shows the latest few; "View all" reveals the rest
+  const visibleNotifications = showAll ? filtered : filtered.slice(0, PREVIEW_COUNT);
+  const hiddenCount = filtered.length - visibleNotifications.length;
+  const canToggle = hiddenCount > 0 || (showAll && filtered.length > PREVIEW_COUNT);
 
   const markAllAsRead = () =>
     saveRead([...new Set([...readIds, ...items.map((item) => item.id)])]);
@@ -376,10 +385,11 @@ export default function NotificationCenter({
           <button
             className="notification-center__view-all"
             type="button"
-            onClick={onViewAll || (() => setActiveTab("All"))}
+            disabled={!canToggle}
+            onClick={() => (onViewAll ? onViewAll() : setShowAll((v) => !v))}
           >
-            View all notifications
-            <span aria-hidden="true">→</span>
+            {showAll ? "Show fewer" : hiddenCount > 0 ? `View all notifications (${filtered.length})` : "View all notifications"}
+            <span aria-hidden="true">{showAll ? "↑" : "→"}</span>
           </button>
         </footer>
       </aside>

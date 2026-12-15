@@ -4,20 +4,6 @@ export const formatPeso = (n) =>
 export const getTotalBalance = (accounts = []) =>
   accounts.reduce((sum, a) => sum + Number(a.balance || 0), 0);
 
-<<<<<<< HEAD
-// Parse "YYYY-MM-DD" dates from SQLite as local midnight instead of UTC
-const toLocalDate = (value) =>
-  new Date(
-    typeof value === "string" && value.length === 10 ? `${value}T00:00:00` : value
-  );
-
-// daily = today, weekly = last 7 days, monthly = this calendar month
-export const isInPeriod = (dateStr, period) => {
-  if (!dateStr) return false;
-  const date = toLocalDate(dateStr);
-  if (Number.isNaN(date.getTime())) return false;
-
-=======
 // "2026-12-15" must mean that day in the user's own time zone, not UTC
 const toLocalDate = (value) =>
   new Date(typeof value === "string" && value.length === 10 ? `${value}T00:00:00` : value);
@@ -25,7 +11,6 @@ const toLocalDate = (value) =>
 // daily = today, weekly = last 7 days, monthly = this calendar month
 export const isInPeriod = (dateStr, period) => {
   const date = toLocalDate(dateStr);
->>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
@@ -43,9 +28,6 @@ export const isInPeriod = (dateStr, period) => {
 
 export const getSpent = (transactions = [], period) =>
   transactions
-<<<<<<< HEAD
-    .filter((t) => t.type === "expense" && isInPeriod(t.date, period))
-=======
     // Money moved into Savings is not spending
     .filter(
       (t) =>
@@ -53,20 +35,13 @@ export const getSpent = (transactions = [], period) =>
         t.category !== "Savings" &&
         isInPeriod(t.date, period)
     )
->>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
     .reduce((sum, t) => sum + Number(t.amount || 0), 0);
 
 export const getBudgetProgress = (transactions, budget) => {
   const period = budget.period === "monthly" ? "monthly" : "weekly";
-  const limit = Number(budget.limit || 0);
   const used = getSpent(transactions, period);
-<<<<<<< HEAD
-  const percent = limit > 0 ? Math.round((used / limit) * 100) : 0;
-
-=======
   const limit = Number(budget.limit) || 0;
   const percent = limit > 0 ? Math.round((used / limit) * 100) : 0;
->>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
   return {
     used,
     percent,
@@ -76,12 +51,11 @@ export const getBudgetProgress = (transactions, budget) => {
 };
 
 export const getSavingsProgress = (savings) => {
-  const target = Number(savings.target || 0);
-  const saved = Number(savings.saved || 0);
   const percent =
-    target > 0 ? Math.min(Math.round((saved / target) * 100), 100) : 0;
-
-  return { percent, remaining: Math.max(target - saved, 0) };
+    savings.target > 0
+      ? Math.min(Math.round((savings.saved / savings.target) * 100), 100)
+      : 0;
+  return { percent, remaining: Math.max(savings.target - savings.saved, 0) };
 };
 
 export const getAlerts = (budgetPercent, enabled = true) => {

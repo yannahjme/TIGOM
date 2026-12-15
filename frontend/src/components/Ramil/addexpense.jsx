@@ -133,43 +133,7 @@ export default function AddEntry() {
     setSaving(true);
 
     try {
-<<<<<<< HEAD
-      // [Dashboard/Transactions integration] Read logged-in user ID from tigomUser
-      const rawUser =
-        localStorage.getItem("tigomUser") ||
-        sessionStorage.getItem("tigomUser");
-      const storedUser = rawUser ? JSON.parse(rawUser) : null;
-      const userId = storedUser?.id || storedUser?.user_id;
-
-      if (!userId) {
-        setFeedback({
-          type: "error",
-          message: "Please log in to save an entry.",
-        });
-        return;
-      }
-
-      const token =
-        localStorage.getItem("tigomToken") ||
-        sessionStorage.getItem("tigomToken");
-
-      const payload = {
-        // [Dashboard/Transactions integration] Send user_id and title expected by /api/transactions
-        user_id: userId,
-        type: entryType,
-        title: note.trim() || activeCategoryObj.label,
-        amount: numericAmount,
-        category: activeCategoryObj.label,
-        date,
-        note: note.trim(),
-        hasReceipt: Boolean(receiptFile),
-      };
-
-      // [Dashboard/Transactions integration] Check res.ok so backend errors aren't ignored
-      const res = await fetch(`${API_URL}/api/transactions`, {
-=======
       await api("/api/transactions", {
->>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
         method: "POST",
         body: {
           user_id: userId,
@@ -180,55 +144,18 @@ export default function AddEntry() {
           date,
           note: note.trim(),
         },
-<<<<<<< HEAD
-        body: JSON.stringify(payload),
       });
 
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        setFeedback({
-          type: "error",
-          message:
-            errData.message || "Could not save entry. Is the backend running?",
-        });
-        return;
-      }
-
-      // Update local UI totals immediately
-      if (entryType === "expense") {
-        setRemainingBalance((prev) => Math.max(0, prev - numericAmount));
-        setSpentToday((prev) => prev + numericAmount);
-        setMonthlySpent((prev) => prev + numericAmount);
-      } else {
-        setRemainingBalance((prev) => prev + numericAmount);
-      }
-
-=======
-      });
-
->>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
       setAmount("");
       setNote("");
       setReceiptFile(null);
       setReceiptPreview("");
-<<<<<<< HEAD
-      setFeedback({
-        type: "success",
-        message: "Entry saved successfully!",
-      });
-    } catch {
-      setFeedback({
-        type: "error",
-        message: "Cannot reach the backend server. Make sure it is running on port 3001.",
-      });
-=======
       setFeedback({ type: "success", message: "Entry saved successfully!" });
 
       // Tell the Dashboard / sidebar to refresh their totals
       notifyDataChanged();
     } catch (err) {
       setFeedback({ type: "error", message: err.message });
->>>>>>> 5f00702 (Integrate backend routes, transactions, and frontend modules)
     } finally {
       setSaving(false);
     }
@@ -486,7 +413,6 @@ export default function AddEntry() {
                 <span>{saving ? "Saving..." : "Save entry"}</span>
               </button>
 
-              {/* [Dashboard/Transactions integration] Route History button to /transactions (Cj's page) */}
               <button
                 type="button"
                 onClick={() => navigate("/transactions")}
