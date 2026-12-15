@@ -87,12 +87,30 @@ export default function AddEntry() {
     setSaving(true);
 
     try {
+      // [Dashboard/Transactions integration] Read logged-in user ID from tigomUser
+      const rawUser =
+        localStorage.getItem("tigomUser") ||
+        sessionStorage.getItem("tigomUser");
+      const storedUser = rawUser ? JSON.parse(rawUser) : null;
+      const userId = storedUser?.id || storedUser?.user_id;
+
+      if (!userId) {
+        setFeedback({
+          type: "error",
+          message: "Please log in to save an entry.",
+        });
+        return;
+      }
+
       const token =
         localStorage.getItem("tigomToken") ||
         sessionStorage.getItem("tigomToken");
 
       const payload = {
+        // [Dashboard/Transactions integration] Send user_id and title expected by /api/transactions
+        user_id: userId,
         type: entryType,
+        title: note.trim() || activeCategoryObj.label,
         amount: numericAmount,
         category: activeCategoryObj.label,
         date,
@@ -100,15 +118,25 @@ export default function AddEntry() {
         hasReceipt: Boolean(receiptFile),
       };
 
-      // Attempt backend save on port 3001
-      await fetch(`${API_URL}/api/transactions`, {
+      // [Dashboard/Transactions integration] Check res.ok so backend errors aren't ignored
+      const res = await fetch(`${API_URL}/api/transactions`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify(payload),
-      }).catch(() => null);
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        setFeedback({
+          type: "error",
+          message:
+            errData.message || "Could not save entry. Is the backend running?",
+        });
+        return;
+      }
 
       // Update local UI totals immediately
       if (entryType === "expense") {
@@ -119,15 +147,6 @@ export default function AddEntry() {
         setRemainingBalance((prev) => prev + numericAmount);
       }
 
-      // Persist in localStorage history fallback
-      const existing = JSON.parse(
-        localStorage.getItem("tigomTransactions") || "[]"
-      );
-      localStorage.setItem(
-        "tigomTransactions",
-        JSON.stringify([{ id: Date.now(), ...payload }, ...existing])
-      );
-
       setAmount("");
       setNote("");
       setReceiptFile(null);
@@ -135,6 +154,11 @@ export default function AddEntry() {
       setFeedback({
         type: "success",
         message: "Entry saved successfully!",
+      });
+    } catch {
+      setFeedback({
+        type: "error",
+        message: "Cannot reach the backend server. Make sure it is running on port 3001.",
       });
     } finally {
       setSaving(false);
@@ -368,9 +392,10 @@ export default function AddEntry() {
                 <span>{saving ? "Saving..." : "Save entry"}</span>
               </button>
 
+              {/* [Dashboard/Transactions integration] Route History button to /transactions (Cj's page) */}
               <button
                 type="button"
-                onClick={() => navigate("/history")}
+                onClick={() => navigate("/transactions")}
                 className="px-6 py-3.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-sm font-semibold text-gray-800 transition"
               >
                 History

@@ -65,6 +65,19 @@ const dbPromise = open({
       report_reminders INTEGER DEFAULT 1,
       FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS transactions (
+      transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      type TEXT NOT NULL CHECK (type IN ('expense', 'income')),
+      title TEXT NOT NULL,
+      category TEXT NOT NULL,
+      amount REAL NOT NULL,
+      note TEXT DEFAULT '',
+      date TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    );
   `);
 
   console.log('SQLite database ready at:', dbPath);

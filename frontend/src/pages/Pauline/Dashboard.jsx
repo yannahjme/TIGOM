@@ -39,24 +39,6 @@ function getStoredUser() {
   }
 }
 
-// connected from Ramil's addexpense.jsx (localStorage fallback while /api/transactions doesn't exist)
-function getLocalTransactions() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("tigomTransactions") || "[]");
-    if (!Array.isArray(saved)) return [];
-    return saved.map((t) => ({
-      id: `local-${t.id}`,
-      type: t.type === "income" ? "income" : "expense",
-      category: t.category || "Other",
-      note: t.note || "",
-      amount: Number(t.amount || 0),
-      date: t.date,
-    }));
-  } catch {
-    return [];
-  }
-}
-
 async function fetchJson(path) {
   const res = await fetch(`${API_BASE}${path}`);
   if (!res.ok) throw new Error(`Request failed: ${path}`);
@@ -78,12 +60,12 @@ export default function Dashboard({ data: propData }) {
     let cancelled = false;
 
     async function loadDashboard() {
-      const [accountsRes, expensesRes, settingsRes, wishlistRes] =
+      const [accountsRes, transactionsRes, settingsRes, wishlistRes] =
         await Promise.allSettled([
           // connected from backend/routes/accounts.js
           fetchJson(`/api/accounts/${userId}`),
-          // connected from backend/routes/expenses.js
-          fetchJson(`/api/expenses/${userId}`),
+          // connected from backend/routes/transactions.js
+          fetchJson(`/api/transactions/${userId}`),
           // connected from backend/routes/settings.js (Von's settings.jsx)
           fetchJson(`/api/settings/${userId}`),
           // connected from backend/routes/wishlist.js (Von's Wishlist.jsx)
@@ -92,7 +74,7 @@ export default function Dashboard({ data: propData }) {
 
       if (cancelled) return;
 
-      const allFailed = [accountsRes, expensesRes, settingsRes, wishlistRes].every(
+      const allFailed = [accountsRes, transactionsRes, settingsRes, wishlistRes].every(
         (r) => r.status === "rejected"
       );
 
@@ -115,15 +97,15 @@ export default function Dashboard({ data: propData }) {
             }))
           : [];
 
-      const serverExpenses =
-        expensesRes.status === "fulfilled" && Array.isArray(expensesRes.value)
-          ? expensesRes.value.map((e) => ({
-              id: e.expense_id,
-              type: "expense",
-              category: e.category,
-              note: e.description || "",
-              amount: Number(e.amount || 0),
-              date: e.expense_date || e.created_at,
+      const transactions =
+        transactionsRes.status === "fulfilled" && Array.isArray(transactionsRes.value)
+          ? transactionsRes.value.map((t) => ({
+              id: t.id,
+              type: t.type === "income" ? "income" : "expense",
+              category: t.category,
+              note: t.note || "",
+              amount: Number(t.amount || 0),
+              date: t.date || t.created_at,
             }))
           : [];
 
@@ -148,7 +130,7 @@ export default function Dashboard({ data: propData }) {
 
       setData({
         accounts,
-        transactions: [...serverExpenses, ...getLocalTransactions()],
+        transactions,
         budget: {
           limit: Number(settings.budgetLimit || 0),
           period: settings.budgetPeriod === "monthly" ? "monthly" : "weekly",

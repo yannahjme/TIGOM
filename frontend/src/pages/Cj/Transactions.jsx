@@ -3,6 +3,9 @@ import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import "./Transactions.css";
 
+// [Dashboard/Transactions integration] Point requests to the Express backend (no Vite proxy configured)
+const API_URL = "http://localhost:3001";
+
 const Transactions = () => {
   const [transactions, setTransactions] = useState([]);
   const [search, setSearch] = useState("");
@@ -12,8 +15,14 @@ const Transactions = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const storedUser = JSON.parse(localStorage.getItem("user") || "null");
-  const userId = storedUser?.userId;
+  // [Dashboard/Transactions integration] Read logged-in user from tigomUser (matches Ramil's login.jsx)
+  const storedUser = JSON.parse(
+    localStorage.getItem("tigomUser") ||
+      sessionStorage.getItem("tigomUser") ||
+      localStorage.getItem("user") ||
+      "null"
+  );
+  const userId = storedUser?.id || storedUser?.user_id || storedUser?.userId;
 
   // Fetch transaction history
   useEffect(() => {
@@ -25,8 +34,9 @@ const Transactions = () => {
       }
 
       try {
+        // [Dashboard/Transactions integration] Use backend API_URL for GET /api/transactions/:userId
         const response = await axios.get(
-          `/api/transactions/${userId}`
+          `${API_URL}/api/transactions/${userId}`
         );
 
         setTransactions(
@@ -114,11 +124,14 @@ const Transactions = () => {
 
       const updatedData = {
         ...editingTransaction,
+        // [Dashboard/Transactions integration] Include user_id so backend verifies ownership on update
+        user_id: userId,
         amount: Number(editingTransaction.amount),
       };
 
+      // [Dashboard/Transactions integration] Use backend API_URL for PUT /api/transactions/:id
       const response = await axios.put(
-        `/api/transactions/${id}`,
+        `${API_URL}/api/transactions/${id}`,
         updatedData
       );
 
