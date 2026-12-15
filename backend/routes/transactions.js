@@ -29,8 +29,8 @@ const resolveAccount = async (db, userId, accountId) => {
   );
   if (first) return first.account_id;
   const created = await db.run(
-    "INSERT INTO accounts (user_id, account_name, account_type, balance) VALUES (?, 'Cash', 'Cash', 0)",
-    [userId]
+    "INSERT INTO accounts (uuid, user_id, account_name, account_type, balance) VALUES (?, ?, 'Cash', 'Cash', 0)",
+    [uuidv4(), userId]
   );
   return created.lastID;
 };
@@ -100,7 +100,7 @@ router.post('/', async (req, res) => {
       return {
         transaction: await db.get(`${SELECT_TX} WHERE transaction_id = ?`, [result.lastID]),
         account: await db.get(
-          'SELECT account_id AS id, account_name AS name, balance FROM accounts WHERE account_id = ?',
+          'SELECT account_id AS id, uuid, account_name AS name, balance FROM accounts WHERE account_id = ?',
           [accountId]
         ),
         total_balance: (

@@ -1,14 +1,31 @@
 const sqlite3 = require('sqlite3');
 const { open } = require('sqlite');
 const path = require('path');
+const crypto = require('crypto');
 
 const dbPath = path.join(__dirname, 'tigom.db');
+const UUID_TABLES = ['users', 'accounts', 'wishlist', 'transactions', 'debts'];
 
 const ensureUuidColumn = async (db, tableName) => {
   const cols = await db.all(`PRAGMA table_info(${tableName});`);
   if (!cols.some((col) => col.name === 'uuid')) {
     await db.exec(`ALTER TABLE ${tableName} ADD COLUMN uuid TEXT;`);
   }
+};
+
+const backfillAndIndexUuids = async (db, tableName) => {
+  const rows = await db.all(
+    `SELECT rowid FROM ${tableName} WHERE uuid IS NULL OR TRIM(uuid) = '';`
+  );
+  for (const row of rows) {
+    await db.run(
+      `UPDATE ${tableName} SET uuid = ? WHERE rowid = ?;`,
+      [crypto.randomUUID(), row.rowid]
+    );
+  }
+  await db.exec(
+    `CREATE UNIQUE INDEX IF NOT EXISTS idx_${tableName}_uuid ON ${tableName} (uuid);`
+  );
 };
 
 const dbPromise = open({
@@ -111,8 +128,8 @@ const dbPromise = open({
     );
   `);
 
-  // Ensure existing databases also get the uuid column safely
-  for (const table of ['users', 'accounts', 'wishlist', 'transactions', 'debts']) {
+  // Ensure existing databases also get the uuid column, backfilled UUIDs, and unique indexes
+  for (const table of UUID_TABLES) {
     await ensureUuidColumn(db, table);
   }
 
@@ -128,6 +145,10 @@ const dbPromise = open({
              COALESCE(expense_date, date(created_at)), created_at
       FROM expenses WHERE amount > 0;
     `);
+  }
+
+  for (const table of UUID_TABLES) {
+    await backfillAndIndexUuids(db, table);
   }
 
   console.log('SQLite database ready at:', dbPath);
