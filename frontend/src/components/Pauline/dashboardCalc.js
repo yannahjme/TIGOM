@@ -4,7 +4,7 @@ export const formatPeso = (n) =>
 export const getTotalBalance = (accounts = []) =>
   accounts.reduce((sum, a) => sum + Number(a.balance || 0), 0);
 
-// "2026-12-15" must mean that day in the user's own time zone, not UTC
+// Local date conversion
 const toLocalDate = (value) =>
   new Date(typeof value === "string" && value.length === 10 ? `${value}T00:00:00` : value);
 

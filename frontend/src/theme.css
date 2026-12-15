@@ -685,6 +685,59 @@ main .space-y-4.text-gray-800 > div {
 .alerts,
 .recent-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 
+.balance-list-wrap {
+  position: relative;
+}
+
+.balance-list-wrap.has-more::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 10px;
+  bottom: 0;
+  height: 28px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--bg-ice-card));
+}
+
+.balance-list {
+  max-height: 184px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.balance-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.balance-list::-webkit-scrollbar-track {
+  background: var(--bg-ice-tile);
+  border-radius: 99px;
+}
+
+.balance-list::-webkit-scrollbar-thumb {
+  background: var(--shade-aqua);
+  border-radius: 99px;
+  border: 0;
+}
+
+.balance-list li {
+  flex-shrink: 0;
+}
+
+.balance-scroll-hint {
+  margin: 8px 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-ocean-soft);
+  text-align: center;
+  transition: opacity 150ms ease;
+}
+
+.balance-scroll-hint.is-end {
+  opacity: 0.65;
+}
+
 .balance-list li,
 .recent-list li {
   display: flex;
