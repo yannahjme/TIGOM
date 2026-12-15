@@ -82,9 +82,9 @@ export default function NavigationBar() {
   };
 
   return (
-    <aside className="w-[320px] shrink-0 min-h-screen bg-white border-r flex flex-col justify-between">
+    <aside className="w-[320px] shrink-0 sticky top-0 h-screen bg-white border-r flex flex-col">
       {/* Top Section */}
-      <div>
+      <div className="flex-1 min-h-0 flex flex-col">
         {/* Logo */}
         <div className="p-6 flex items-center gap-4">
           <div className="w-12 h-12 bg-green-700 rounded-2xl flex items-center justify-center">
@@ -108,7 +108,7 @@ export default function NavigationBar() {
         </div>
 
         {/* Navigation */}
-        <nav className="px-4 max-h-[420px] overflow-y-auto">
+        <nav className="px-4 flex-1 min-h-0 overflow-y-auto">
           <ul className="space-y-1.5">
             {menuItems.map((item) => {
               const Icon = item.icon;
@@ -157,7 +157,7 @@ export default function NavigationBar() {
       </div>
 
       {/* Bottom User Section */}
-      <div className="border-t p-6">
+      <div className="border-t p-6 shrink-0">
         <div className="flex items-center gap-4 mb-6">
           <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center font-bold text-green-700 shrink-0">
             {initials}
