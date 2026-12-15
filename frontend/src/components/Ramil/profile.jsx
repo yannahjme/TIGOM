@@ -726,30 +726,38 @@ export default function ProfileInformation({ onOpenNotifications }) {
 
           {/* STATS */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-gray-100 p-5 rounded-2xl">
-              <p className="text-sm text-gray-500">Spending This Month</p>
-              <h3 className="text-3xl font-bold mt-2 text-gray-900">
+            <div className="bg-gray-100 p-5 rounded-2xl flex flex-col justify-between">
+              <p className="text-sm text-gray-500 leading-snug min-h-[2.5rem] flex items-start">
+                Spending This Month
+              </p>
+              <h3 className="text-3xl font-bold mt-2 text-gray-900 tabular-nums leading-none">
                 {dash(peso(stats?.spentThisMonth))}
               </h3>
             </div>
 
-            <div className="bg-gray-100 p-5 rounded-2xl">
-              <p className="text-sm text-gray-500">Current Balance</p>
-              <h3 className="text-3xl font-bold mt-2 text-gray-900">
+            <div className="bg-gray-100 p-5 rounded-2xl flex flex-col justify-between">
+              <p className="text-sm text-gray-500 leading-snug min-h-[2.5rem] flex items-start">
+                Current Balance
+              </p>
+              <h3 className="text-3xl font-bold mt-2 text-gray-900 tabular-nums leading-none">
                 {dash(peso(stats?.totalBalance))}
               </h3>
             </div>
 
-            <div className="bg-gray-100 p-5 rounded-2xl">
-              <p className="text-sm text-gray-500">No-Spend Streak</p>
-              <h3 className="text-3xl font-bold mt-2 text-gray-900">
+            <div className="bg-gray-100 p-5 rounded-2xl flex flex-col justify-between">
+              <p className="text-sm text-gray-500 leading-snug min-h-[2.5rem] flex items-start">
+                No-Spend Streak
+              </p>
+              <h3 className="text-3xl font-bold mt-2 text-gray-900 tabular-nums leading-none">
                 {dash(`${days} ${days === 1 ? "Day" : "Days"}`)}
               </h3>
             </div>
 
-            <div className="bg-gray-100 p-5 rounded-2xl">
-              <p className="text-sm text-gray-500">Savings Goals</p>
-              <h3 className="text-3xl font-bold mt-2 text-gray-900">
+            <div className="bg-gray-100 p-5 rounded-2xl flex flex-col justify-between">
+              <p className="text-sm text-gray-500 leading-snug min-h-[2.5rem] flex items-start">
+                Savings Goals
+              </p>
+              <h3 className="text-3xl font-bold mt-2 text-gray-900 tabular-nums leading-none">
                 {dash(stats?.savingsGoalsCount)}
               </h3>
             </div>
