@@ -141,8 +141,8 @@ export default function Dashboard({ data: preview }) {
                 savings={savings}
                 savingsProgress={savingsProgress}
               />
-              <FinancialAlerts notifications={notifications} />
               <RecentExpenses expenses={recentExpenses} />
+              <FinancialAlerts notifications={notifications} />
             </div>
           </div>
         )}
