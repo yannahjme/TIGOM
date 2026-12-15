@@ -1,11 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const dbReady = require('./db');
+const dbPromise = require('../db');
 
 // READ: expenses used by Analytics and the weekly/monthly reports
 router.get('/:userId', async (req, res) => {
   try {
-    const db = await dbReady;
+    const db = await dbPromise;
     const rows = await db.all(
       `SELECT expense_id AS id, category, amount, expense_date AS date
        FROM expenses

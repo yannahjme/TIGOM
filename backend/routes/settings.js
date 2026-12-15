@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
-const dbReady = require('./db');
+const dbPromise = require('../db');
 
 const toClient = (row) => ({
   nickname: row.nickname,
@@ -22,7 +22,7 @@ const findSettings = async (db, userId) => {
 
 router.get('/:userId', async (req, res) => {
   try {
-    const db = await dbReady;
+    const db = await dbPromise;
     res.json(toClient(await findSettings(db, req.params.userId)));
   } catch (err) {
     console.error('Get settings error:', err);
@@ -33,7 +33,7 @@ router.get('/:userId', async (req, res) => {
 // UPDATE: profile, budget and notification preferences (only the fields sent)
 router.put('/:userId', async (req, res) => {
   try {
-    const db = await dbReady;
+    const db = await dbPromise;
     const current = toClient(await findSettings(db, req.params.userId));
     const next = { ...current, ...req.body };
     const limit = Number(next.budgetLimit);
@@ -77,7 +77,7 @@ router.put('/:userId/password', async (req, res) => {
   }
 
   try {
-    const db = await dbReady;
+    const db = await dbPromise;
     const user = await db.get('SELECT password_hash FROM users WHERE user_id = ?', [req.params.userId]);
 
     if (!user || !(await bcrypt.compare(currentPassword, user.password_hash))) {

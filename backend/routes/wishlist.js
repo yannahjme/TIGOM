@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const dbReady = require('./db');
+const dbPromise = require('../db');
 
 const SELECT_ITEM = `
   SELECT wishlist_id AS id, item_name AS name, price,
@@ -10,7 +10,7 @@ const SELECT_ITEM = `
 // READ: a user's wishlist, newest first
 router.get('/:userId', async (req, res) => {
   try {
-    const db = await dbReady;
+    const db = await dbPromise;
     const rows = await db.all(
       `${SELECT_ITEM} WHERE user_id = ? ORDER BY wishlist_id DESC`,
       [req.params.userId]
@@ -32,7 +32,7 @@ router.post('/:userId', async (req, res) => {
   }
 
   try {
-    const db = await dbReady;
+    const db = await dbPromise;
     const result = await db.run(
       'INSERT INTO wishlist (user_id, item_name, price) VALUES (?, ?, ?)',
       [req.params.userId, name, price]
@@ -48,7 +48,7 @@ router.post('/:userId', async (req, res) => {
 // DELETE: remove one of the user's items
 router.delete('/:userId/:itemId', async (req, res) => {
   try {
-    const db = await dbReady;
+    const db = await dbPromise;
     const result = await db.run(
       'DELETE FROM wishlist WHERE wishlist_id = ? AND user_id = ?',
       [req.params.itemId, req.params.userId]
