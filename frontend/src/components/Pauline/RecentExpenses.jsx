@@ -14,7 +14,7 @@ export default function RecentExpenses({ expenses }) {
   return (
     <section className="card" aria-labelledby="recent-heading">
       <div className="card-head">
-        <h2 id="recent-heading" className="card-label">Recent expenses</h2>
+        <h2 id="recent-heading" className="card-label">Expenses</h2>
         {/* connected from App.js /transactions (Cj's Transactions.jsx) */}
         <Link to="/transactions" className="link">View all</Link>
       </div>

@@ -41,6 +41,11 @@ export default function SpendingSummary({ spent, period, onPeriodChange }) {
           {/* connected from App.js /analytics (Von's analytics.jsx) */}
           <Link to="/analytics" className="link">Analytics</Link>
         </div>
+
+        {/* connected from App.js /add-expense (Ramil's addexpense.jsx) */}
+        <Link to="/add-expense" className="btn-primary spending-action">
+          + Add Expense
+        </Link>
       </div>
     </section>
   );

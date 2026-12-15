@@ -6,12 +6,13 @@ import BudgetSavings from "../../components/Pauline/BudgetSavings";
 import FinancialAlerts from "../../components/Pauline/FinancialAlerts";
 import RecentExpenses from "../../components/Pauline/RecentExpenses";
 import {
-  getAlerts,
   getBudgetProgress,
   getSavingsProgress,
   getSpent,
   getTotalBalance,
 } from "../../components/Pauline/dashboardCalc";
+// connected from Cj's NotificationCenter.jsx so Dashboard matches /notifications
+import { buildNotifications } from "../Cj/NotificationCenter";
 import { api, getStoredUser, getUserId, onDataChanged } from "../../lib/api";
 import "./Dashboard.css";
 
@@ -29,11 +30,12 @@ export default function Dashboard({ data: preview }) {
 
   const [period, setPeriod] = useState("weekly");
   const [data, setData] = useState(preview ?? EMPTY);
+  const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(() => !preview && Boolean(userId));
   const [error, setError] = useState("");
 
   // Load on open, and refresh automatically when another page saves data
-  // connected from backend/routes/dashboard.js via frontend/src/lib/api.js
+  // connected from backend/routes/dashboard.js and backend/routes/wishlist.js
   useEffect(() => {
     if (preview || !userId) return;
 
@@ -41,9 +43,14 @@ export default function Dashboard({ data: preview }) {
 
     async function load() {
       try {
-        const next = await api(`/api/dashboard/${userId}`);
+        const [next, wishlist] = await Promise.all([
+          api(`/api/dashboard/${userId}`),
+          api(`/api/wishlist/${userId}`).catch(() => []),
+        ]);
         if (cancelled) return;
-        setData({ ...EMPTY, ...next });
+        const merged = { ...EMPTY, ...next };
+        setData(merged);
+        setNotifications(buildNotifications(merged, wishlist).slice(0, 4));
         setError("");
       } catch (err) {
         if (!cancelled) setError(err.message);
@@ -70,10 +77,6 @@ export default function Dashboard({ data: preview }) {
   const spent = getSpent(transactions, period);
   const budgetProgress = getBudgetProgress(transactions, budget);
   const savingsProgress = getSavingsProgress(savings);
-  const alerts = getAlerts(
-    budgetProgress.percent,
-    active.preferences?.budgetAlerts !== false
-  );
 
   const recentExpenses = transactions
     .filter((t) => t.type === "expense" && t.category !== "Savings")
@@ -86,20 +89,13 @@ export default function Dashboard({ data: preview }) {
     <div className="dashboard">
       <div className="dashboard-shell">
         <header className="dashboard-header">
-          <div>
-            <p className="dashboard-brand">Overview</p>
-            <h1>Dashboard</h1>
-            <p className="dashboard-subtitle">
-              {displayName
-                ? `Welcome back, ${displayName}. Here's your spending and budget overview.`
-                : "Track your balance, spending, budget, and alerts at a glance."}
-            </p>
-          </div>
-
-          {/* connected from App.js /add-expense (Ramil's addexpense.jsx) */}
-          <Link to="/add-expense" className="btn-primary">
-            + Add Expense
-          </Link>
+          <p className="dashboard-brand">Overview</p>
+          <h1>Dashboard</h1>
+          <p className="dashboard-subtitle">
+            {displayName
+              ? `Welcome back, ${displayName}. Here's your spending and budget overview.`
+              : "Track your balance, spending, budget, and notifications at a glance."}
+          </p>
         </header>
 
         {!preview && !userId && (
@@ -137,7 +133,7 @@ export default function Dashboard({ data: preview }) {
                 period={period}
                 onPeriodChange={setPeriod}
               />
-              <FinancialAlerts alerts={alerts} />
+              <FinancialAlerts notifications={notifications} />
               <RecentExpenses expenses={recentExpenses} />
             </div>
           </div>
