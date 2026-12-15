@@ -28,36 +28,37 @@ function CategoryBudgetCard() {
 
   // Categories (and their monthly limits) are the ones set on the Categories
   // page; "spent" and "received" are this month's real entries.
-  const { expenseCategories, incomeCategories, totalLimit, totalSpent } = useMemo(() => {
-    const month = (dashboard?.transactions ?? []).filter((t) =>
-      isInPeriod(t.date, "monthly")
-    );
-    const sum = (type, name) =>
-      month
-        .filter((t) => t.type === type && t.category === name)
-        .reduce((total, t) => total + Number(t.amount || 0), 0);
+  const { expenseCategories, incomeCategories, totalLimit, totalSpent } =
+    useMemo(() => {
+      const month = (dashboard?.transactions ?? []).filter((t) =>
+        isInPeriod(t.date, "monthly")
+      );
+      const sum = (type, name) =>
+        month
+          .filter((t) => t.type === type && t.category === name)
+          .reduce((total, t) => total + Number(t.amount || 0), 0);
 
-    const expenses = loadCategories(userId).map((c, i) => ({
-      name: c.name,
-      icon: c.icon,
-      limit: Number(c.limit) || 0,
-      spent: sum("expense", c.name),
-      color: COLORS[i % COLORS.length],
-    }));
-    const income = INCOME_CATEGORIES.map((c, i) => ({
-      name: c.name,
-      icon: c.icon,
-      amount: sum("income", c.name),
-      color: COLORS[i % COLORS.length],
-    }));
+      const expenses = loadCategories(userId).map((c, i) => ({
+        name: c.name,
+        icon: c.icon,
+        limit: Number(c.limit) || 0,
+        spent: sum("expense", c.name),
+        color: COLORS[i % COLORS.length],
+      }));
+      const income = INCOME_CATEGORIES.map((c, i) => ({
+        name: c.name,
+        icon: c.icon,
+        amount: sum("income", c.name),
+        color: COLORS[i % COLORS.length],
+      }));
 
-    return {
-      expenseCategories: expenses,
-      incomeCategories: income,
-      totalLimit: expenses.reduce((t, c) => t + c.limit, 0),
-      totalSpent: expenses.reduce((t, c) => t + c.spent, 0),
-    };
-  }, [dashboard, userId]);
+      return {
+        expenseCategories: expenses,
+        incomeCategories: income,
+        totalLimit: expenses.reduce((t, c) => t + c.limit, 0),
+        totalSpent: expenses.reduce((t, c) => t + c.spent, 0),
+      };
+    }, [dashboard, userId]);
 
   const percentage =
     totalLimit > 0 ? Math.min((totalSpent / totalLimit) * 100, 100) : 0;
@@ -80,14 +81,12 @@ function CategoryBudgetCard() {
         <section className="budget-summary-card">
           <div className="budget-card-top">
             <div>
-              <p className="budget-label">
-                KABUUANG LIMIT NGAYONG BUWAN
-              </p>
+              <p className="budget-label">TOTAL MONTHLY LIMIT</p>
               <h2>{formatCurrency(totalLimit)}</h2>
             </div>
 
             <span className="budget-percentage">
-              {Math.round(percentage)}% nagamit
+              {Math.round(percentage)}% used
             </span>
           </div>
 
@@ -106,16 +105,15 @@ function CategoryBudgetCard() {
           </div>
 
           <p className="budget-description">
-            {formatCurrency(totalSpent)} ang nagastos sa lahat ng
-            category ngayong buwan.
+            {formatCurrency(totalSpent)} spent across all categories this month.
           </p>
         </section>
 
         <section className="category-count-card">
-          <p className="budget-label">BILANG NG CATEGORY</p>
+          <p className="budget-label">CATEGORY COUNT</p>
           <h2>{expenseCategories.length}</h2>
           <p className="category-count-description">
-            Para sa gastos, plus {incomeCategories.length} para sa kita.
+            For expenses, plus {incomeCategories.length} for income.
           </p>
           <div className="category-count-dots" aria-hidden="true">
             {expenseCategories.map((category) => (
