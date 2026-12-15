@@ -50,9 +50,9 @@ export default function Analytics() {
   const [source, setSource] = useState(() => (userId ? "loading" : "logged-out"));
   const [breathingKey, setBreathingKey] = useState(null);
 
-  const [totalBill, setTotalBill] = useState(1200);
-  const [peopleCount, setPeopleCount] = useState(4);
-  const [serviceChargePct, setServiceChargePct] = useState(10);
+  const [totalBill, setTotalBill] = useState(0);
+  const [peopleCount, setPeopleCount] = useState(1);
+  const [serviceChargePct, setServiceChargePct] = useState(0);
   const [copiedBreakdown, setCopiedBreakdown] = useState(false);
 
   const triggerBreathe = (key) => {
