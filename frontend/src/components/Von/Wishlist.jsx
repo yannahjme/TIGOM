@@ -5,7 +5,7 @@ import { getStoredUser, loadSettings } from "./settings";
 import { uuidv4 } from "../../utils/uuid";
 
 const API_BASE = "http://localhost:3001";
-const WAIT_DAYS = 3; // cooling-off period before buying
+const WAIT_DAYS = 3;
 
 const daysWaited = (addedAt) => {
   if (!addedAt) return WAIT_DAYS;
@@ -29,7 +29,6 @@ const writeLocalExtras = (userId, data) => {
   try {
     localStorage.setItem(getLocalExtrasKey(userId), JSON.stringify(data));
   } catch {
-    // ignore storage quota errors
   }
 };
 
@@ -44,18 +43,15 @@ export default function Wishlist() {
   );
   const [error, setError] = useState("");
 
-  // Modal / Form states
   const [showNewModal, setShowNewModal] = useState(false);
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
   const [price, setPrice] = useState("");
   const [initialSaved, setInitialSaved] = useState("");
 
-  // Add-savings modal state
   const [activeDepositItem, setActiveDepositItem] = useState(null);
   const [depositAmount, setDepositAmount] = useState("");
 
-  // Click breathing animation state
   const [breathingKey, setBreathingKey] = useState(null);
 
   const triggerBreathe = (key) => {
