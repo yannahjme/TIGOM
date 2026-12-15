@@ -1,3 +1,4 @@
+// @refresh reset
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { api, getUserId, onDataChanged } from "../../lib/api";
 import {
@@ -138,8 +139,11 @@ const loadRead = (userId) => {
 function NotificationIcon({ type }) {
   const common = {
     viewBox: "0 0 24 24",
+    width: 20,
+    height: 20,
     "aria-hidden": "true",
     focusable: "false",
+    style: { width: 20, height: 20, flexShrink: 0 },
   };
 
   const paths = {
@@ -280,7 +284,12 @@ export default function NotificationCenter({
         <header className="notification-center__header">
           <div className="notification-center__heading">
             <div className="notification-center__bell" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                style={{ width: 20, height: 20, flexShrink: 0 }}
+              >
                 <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
               </svg>
             </div>
@@ -296,7 +305,13 @@ export default function NotificationCenter({
             aria-label="Close notifications"
             onClick={onClose}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              aria-hidden="true"
+              style={{ width: 18, height: 18, flexShrink: 0 }}
+            >
               <path d="m6 6 12 12M18 6 6 18" />
             </svg>
           </button>
@@ -381,19 +396,25 @@ export default function NotificationCenter({
 
         <footer className="notification-center__footer">
           <button
-            className="notification-center__mark-read"
+            className="notification-center__mark-read inline-flex items-center gap-2 whitespace-nowrap w-auto h-auto"
             type="button"
             onClick={markAllAsRead}
             disabled={unreadCount === 0}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              aria-hidden="true"
+              style={{ width: 16, height: 16, flexShrink: 0 }}
+            >
               <path d="m5 12 4.5 4.5L19 7" />
             </svg>
-            Mark all as read
+            <span>Mark all as read</span>
           </button>
 
           <button
-            className="notification-center__view-all"
+            className="notification-center__view-all whitespace-nowrap w-auto h-auto"
             type="button"
             disabled={!canToggle}
             onClick={() => (onViewAll ? onViewAll() : setShowAll((v) => !v))}
