@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { formatPeso, isInPeriod } from "../../Pauline/dashboardCalc";
-import { getStoredUser, loadSettings } from "../settings";
+import { getStoredUser } from "../settings";
 import { onDataChanged } from "../../../lib/api";
 import { groupByCategory, sumAmounts } from "./weeklyMonthlyReports";
+import { uuidv4 } from "../../../utils/uuid";
 
 const API_BASE = "http://localhost:3001";
 
@@ -48,6 +49,11 @@ export default function Analytics() {
   const [expenses, setExpenses] = useState([]);
   const [source, setSource] = useState(() => (userId ? "loading" : "logged-out"));
   const [breathingKey, setBreathingKey] = useState(null);
+
+  const [totalBill, setTotalBill] = useState(1200);
+  const [peopleCount, setPeopleCount] = useState(4);
+  const [serviceChargePct, setServiceChargePct] = useState(10);
+  const [copiedBreakdown, setCopiedBreakdown] = useState(false);
 
   const triggerBreathe = (key) => {
     setBreathingKey(null);
@@ -145,10 +151,7 @@ export default function Analytics() {
       streakDays += 1;
     }
 
-    // Budget comes from what the user saved in Settings (weekly limits are shown as a month)
-    const { budgetPeriod, budgetLimit } = loadSettings();
-    const limit = Number(budgetLimit) || 0;
-    const monthlyBudget = Math.max(budgetPeriod === "weekly" ? limit * 4 : limit, 1);
+    const monthlyBudget = Math.max(Number(user?.monthly_budget) || 6000, 1);
     const remainingBudget = monthlyBudget - thisMonthTotal;
     const budgetPct = Math.min(100, Math.max(0, (thisMonthTotal / monthlyBudget) * 100));
 
@@ -165,7 +168,43 @@ export default function Analytics() {
       budgetPct,
       donutBackground: buildDonutBackground(categories),
     };
-  }, [expenses]);
+  }, [expenses, user?.monthly_budget]);
+
+  const safeBill = Math.max(0, Number(totalBill) || 0);
+  const safePeople = Math.max(1, Math.floor(Number(peopleCount) || 1));
+  const safeCharge = Math.max(0, Number(serviceChargePct) || 0);
+
+  const grandTotal = safeBill * (1 + safeCharge / 100);
+  const perPerson = grandTotal / safePeople;
+
+  const splitShares = useMemo(
+    () =>
+      Array.from({ length: Math.min(safePeople, 8) }, (_, idx) => ({
+        uuid: uuidv4(),
+        personNumber: idx + 1,
+        amount: perPerson,
+      })),
+    [safePeople, perPerson]
+  );
+
+  const handleCopyBreakdown = async () => {
+    const lines = [
+      `Split Bill (${safePeople} people, ${safeCharge}% service charge)`,
+      `Total: ${formatPeso(grandTotal)}`,
+      ...Array.from(
+        { length: safePeople },
+        (_, i) => `Person ${i + 1}: ${formatPeso(perPerson)}`
+      ),
+    ].join("\n");
+
+    try {
+      await navigator.clipboard?.writeText(lines);
+      setCopiedBreakdown(true);
+      setTimeout(() => setCopiedBreakdown(false), 1800);
+    } catch {
+      setCopiedBreakdown(false);
+    }
+  };
 
   return (
     <main className="min-h-screen bg-[#f8faf9] p-6 sm:p-10 text-gray-900">
@@ -376,11 +415,11 @@ export default function Analytics() {
             </div>
           </div>
 
-          {/* Row 2: Weekly Summary */}
+          {/* Row 2: Weekly Summary (left) + Split Bill (right) */}
           <div className="grid lg:grid-cols-12 gap-6 items-start">
             <section
               onClick={() => triggerBreathe("card-weekly-summary")}
-              className={`lg:col-span-12 bg-white rounded-3xl border border-gray-200/90 shadow-sm p-6 sm:p-7 cursor-pointer ${
+              className={`lg:col-span-6 bg-white rounded-3xl border border-gray-200/90 shadow-sm p-6 sm:p-7 cursor-pointer ${
                 breathingKey === "card-weekly-summary" ? "tigom-click-breathe" : ""
               }`}
             >
@@ -439,6 +478,109 @@ export default function Analytics() {
                   {formatPeso(Math.max(0, metrics.remainingBudget))} remaining in your budget
                 </p>
               </div>
+            </section>
+
+            <section
+              onClick={() => triggerBreathe("card-split-bill")}
+              className={`lg:col-span-6 bg-white rounded-3xl border border-gray-200/90 shadow-sm p-6 sm:p-7 cursor-pointer ${
+                breathingKey === "card-split-bill" ? "tigom-click-breathe" : ""
+              }`}
+              onClickCapture={(e) => {
+                if (e.target.tagName !== "INPUT" && e.target.tagName !== "BUTTON") {
+                  triggerBreathe("card-split-bill");
+                }
+              }}
+            >
+              <div className="flex items-start justify-between gap-3 mb-5">
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900">Split bill</h2>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Great for group projects or meals with friends.
+                  </p>
+                </div>
+                <div className="w-9 h-9 rounded-xl bg-green-50 text-green-700 flex items-center justify-center text-sm font-semibold">
+                  👥
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3 mb-4">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    Total bill
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={totalBill}
+                    onChange={(e) => setTotalBill(e.target.value)}
+                    className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-900 focus:outline-none focus:border-green-700"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    People
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={peopleCount}
+                    onChange={(e) => setPeopleCount(e.target.value)}
+                    className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-900 focus:outline-none focus:border-green-700"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    Service charge %
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={serviceChargePct}
+                    onChange={(e) => setServiceChargePct(e.target.value)}
+                    className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-900 focus:outline-none focus:border-green-700"
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-gradient-to-r from-[#166534] to-[#15803d] text-white p-5 mb-4">
+                <p className="text-[11px] uppercase tracking-wider text-green-100 font-semibold">
+                  Per person
+                </p>
+                <p className="text-3xl font-bold mt-1">{formatPeso(perPerson)}</p>
+                <p className="text-xs text-green-100 mt-1">
+                  {formatPeso(grandTotal)} total for {safePeople}{" "}
+                  {safePeople === 1 ? "person" : "people"} (including {safeCharge}% service charge)
+                </p>
+              </div>
+
+              <ul className="divide-y divide-gray-100 text-sm mb-4">
+                {splitShares.map((share) => (
+                  <li
+                    key={share.uuid}
+                    className="py-2.5 flex items-center justify-between"
+                  >
+                    <span className="inline-flex items-center gap-2.5 text-gray-700">
+                      <span className="w-5 h-5 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold flex items-center justify-center">
+                        {share.personNumber}
+                      </span>
+                      <span>Person {share.personNumber}</span>
+                    </span>
+                    <span className="font-semibold text-gray-900">
+                      {formatPeso(share.amount)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <button
+                type="button"
+                onClick={handleCopyBreakdown}
+                className="w-full rounded-xl border border-gray-200 hover:bg-gray-50 py-2.5 text-xs font-semibold text-gray-800 transition"
+              >
+                {copiedBreakdown ? "✓ Breakdown copied" : "📋 Copy breakdown"}
+              </button>
             </section>
           </div>
         </div>
