@@ -9,9 +9,9 @@ const DEFAULT_SETTINGS = {
   nickname: "",
   school: "",
   budgetPeriod: "weekly",
-  budgetLimit: 1000,
-  savingsTarget: 5000,
-  monthlyAllowance: 4500,
+  budgetLimit: "",
+  savingsTarget: "",
+  monthlyAllowance: "",
   monthStartDay: "1st",
   budgetAlerts: true,
   impulseReminders: true,
@@ -398,13 +398,11 @@ export default function Settings() {
             />
             <Field
               label="Nickname"
-              placeholder="e.g., Ram"
               value={prefs.nickname}
               onChange={(e) => setPref("nickname", e.target.value)}
             />
             <Field
               label="School or campus"
-              placeholder="e.g., Main Campus"
               value={prefs.school}
               onChange={(e) => setPref("school", e.target.value)}
             />
@@ -450,7 +448,6 @@ export default function Settings() {
                 label="Monthly allowance (₱)"
                 type="number"
                 min="0"
-                required
                 value={prefs.monthlyAllowance}
                 onChange={(e) => setPref("monthlyAllowance", e.target.value)}
               />
@@ -458,24 +455,25 @@ export default function Settings() {
                 label="Budget limit (₱)"
                 type="number"
                 min="0"
-                required
                 value={prefs.budgetLimit}
                 onChange={(e) => setPref("budgetLimit", e.target.value)}
               />
             </div>
 
-            <p className="text-xs text-gray-500">
-              ≈ ₱{approxDaily.toLocaleString("en-PH")} per day
-            </p>
-
-            <div className="flex flex-wrap gap-2">
-              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EBF7F0] text-[#006241]">
-                Daily: ₱{approxDaily.toLocaleString("en-PH")}
-              </span>
-              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
-                Budget: ₱{Number(prefs.budgetLimit || 0).toLocaleString("en-PH")}
-              </span>
-            </div>
+            {(prefs.monthlyAllowance !== "" || prefs.budgetLimit !== "") && (
+              <div className="flex flex-wrap gap-2">
+                {prefs.monthlyAllowance !== "" && (
+                  <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EBF7F0] text-[#006241]">
+                    Daily: ₱{approxDaily.toLocaleString("en-PH")}
+                  </span>
+                )}
+                {prefs.budgetLimit !== "" && (
+                  <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
+                    Budget: ₱{Number(prefs.budgetLimit).toLocaleString("en-PH")}
+                  </span>
+                )}
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="block text-sm font-semibold text-gray-800">
@@ -507,7 +505,6 @@ export default function Settings() {
               label="Savings target (₱)"
               type="number"
               min="0"
-              required
               value={prefs.savingsTarget}
               onChange={(e) => setPref("savingsTarget", e.target.value)}
             />
