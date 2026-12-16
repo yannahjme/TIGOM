@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { formatPeso, isInPeriod } from "../../Pauline/dashboardCalc";
-import { getStoredUser } from "../settings";
+import { getStoredUser, loadSettings } from "../settings";
 import { onDataChanged } from "../../../lib/api";
 import { groupByCategory, sumAmounts } from "./weeklyMonthlyReports";
 import { uuidv4 } from "../../../utils/uuid";
@@ -151,9 +151,9 @@ export default function Analytics() {
       streakDays += 1;
     }
 
-    const monthlyBudget = Math.max(Number(user?.monthly_budget) || 6000, 1);
-    const remainingBudget = monthlyBudget - thisMonthTotal;
-    const budgetPct = Math.min(100, Math.max(0, (thisMonthTotal / monthlyBudget) * 100));
+    const { budgetPeriod, budgetLimit } = loadSettings();
+    const limit = Number(budgetLimit) || 0;
+    const monthlyBudget = Math.max(budgetPeriod === "weekly" ? limit * 4 : limit, 1);
 
     return {
       thisMonthTotal,
@@ -168,7 +168,7 @@ export default function Analytics() {
       budgetPct,
       donutBackground: buildDonutBackground(categories),
     };
-  }, [expenses, user?.monthly_budget]);
+  }, [expenses]);
 
   const safeBill = Math.max(0, Number(totalBill) || 0);
   const safePeople = Math.max(1, Math.floor(Number(peopleCount) || 1));
