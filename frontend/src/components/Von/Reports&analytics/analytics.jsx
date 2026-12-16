@@ -154,6 +154,8 @@ export default function Analytics() {
     const { budgetPeriod, budgetLimit } = loadSettings();
     const limit = Number(budgetLimit) || 0;
     const monthlyBudget = Math.max(budgetPeriod === "weekly" ? limit * 4 : limit, 1);
+    const remainingBudget = monthlyBudget - thisMonthTotal;
+    const budgetPct = Math.min(100, Math.max(0, (thisMonthTotal / monthlyBudget) * 100));
 
     return {
       thisMonthTotal,
