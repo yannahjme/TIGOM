@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { Download, Share2 } from "lucide-react";
 import { formatPeso, isInPeriod } from "../../Pauline/dashboardCalc";
 import { uuidv4 } from "../../../utils/uuid";
@@ -13,7 +13,6 @@ export const groupByCategory = (list) => {
   });
   return Object.entries(totals)
     .map(([name, amount]) => ({
-      uuid: uuidv4(),
       name,
       total: amount,
       percent: total > 0 ? Math.round((amount / total) * 100) : 0,
@@ -32,63 +31,46 @@ const csvCell = (value) => {
   return `"${safe.replace(/"/g, '""')}"`;
 };
 
-// Generate, export and share the selected report
+const outlineButton =
+  "flex items-center gap-2 border border-gray-200 px-5 py-2 rounded-xl text-gray-700 hover:bg-gray-50 cursor-pointer";
+
 function GenerateReport({ title, expenses, categories, total }) {
   const [generated, setGenerated] = useState(false);
   const [message, setMessage] = useState("");
-
-  const categoryRows = useMemo(
-    () =>
-      categories.map((c) => ({
-        ...c,
-        uuid: c.uuid || uuidv4(),
-      })),
-    [categories]
-  );
 
   const summary = [
     title,
     `Date generated: ${new Date().toLocaleDateString("en-PH")}`,
     `Total spent: ${formatPeso(total)}`,
-    ...categoryRows.map(
-      (c) => `${c.name}: ${formatPeso(c.total)} (${c.percent}%)`
-    ),
+    ...categories.map((c) => `${c.name}: ${formatPeso(c.total)} (${c.percent}%)`),
   ].join("\n");
 
   const handleExport = () => {
     const reportUuid = uuidv4();
     const rows = [
       ["Report ID", "Date", "Category", "Amount"],
-      ...expenses.map((e) => [
-        e.uuid || reportUuid,
-        e.date.slice(0, 10),
-        e.category,
-        e.amount,
-      ]),
+      ...expenses.map((e) => [e.uuid || reportUuid, e.date.slice(0, 10), e.category, e.amount]),
       [reportUuid, "", "Total", total],
     ];
     const csv = "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
-    const url = URL.createObjectURL(
-      new Blob([csv], { type: "text/csv;charset=utf-8" })
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.csv`;
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = Object.assign(document.createElement("a"), {
+      href: url,
+      download: `${title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.csv`,
+    });
     link.click();
     URL.revokeObjectURL(url);
     setMessage("Report exported.");
   };
 
-  // Uses the device's share menu; copies the report if sharing isn't available
   const handleShare = async () => {
-    if (navigator.share) {
-      try {
+    try {
+      if (navigator.share) {
         await navigator.share({ title, text: summary });
-        setMessage("Report shared.");
-        return;
-      } catch (err) {
-        if (err?.name === "AbortError") return;
+        return setMessage("Report shared.");
       }
+    } catch (err) {
+      if (err?.name === "AbortError") return;
     }
     try {
       await navigator.clipboard.writeText(summary);
@@ -97,9 +79,6 @@ function GenerateReport({ title, expenses, categories, total }) {
       setMessage("Could not share the report.");
     }
   };
-
-  const outlineButton =
-    "flex items-center gap-2 border border-gray-200 px-5 py-2 rounded-xl text-gray-700 hover:bg-gray-50 cursor-pointer";
 
   return (
     <div>
@@ -112,18 +91,16 @@ function GenerateReport({ title, expenses, categories, total }) {
           Generate Report
         </button>
 
-        {generated && (
-          <>
-            <button type="button" onClick={handleExport} className={outlineButton}>
-              <Download size={18} />
-              Export CSV
+        {generated &&
+          [
+            [handleExport, Download, "Export CSV"],
+            [handleShare, Share2, "Share"],
+          ].map(([onClick, Icon, label]) => (
+            <button key={label} type="button" onClick={onClick} className={outlineButton}>
+              <Icon size={18} />
+              {label}
             </button>
-            <button type="button" onClick={handleShare} className={outlineButton}>
-              <Share2 size={18} />
-              Share
-            </button>
-          </>
-        )}
+          ))}
       </div>
 
       {generated && (
@@ -144,30 +121,22 @@ function GenerateReport({ title, expenses, categories, total }) {
 export default function WeeklyMonthlyReports({ expenses }) {
   const [period, setPeriod] = useState("weekly");
 
-  const periodsWithUuid = useMemo(
-    () => PERIODS.map((p) => ({ ...p, uuid: p.uuid || uuidv4() })),
-    []
-  );
-
-  const current = periodsWithUuid.find((p) => p.value === period) || periodsWithUuid[0];
+  const current = PERIODS.find((p) => p.value === period);
   const list = expenses.filter((e) => isInPeriod(e.date, period));
-  const categories = groupByCategory(list);
   const total = sumAmounts(list);
 
   return (
     <section className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 mt-6">
       <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">
-            {current.label} report
-          </h2>
+          <h2 className="text-2xl font-bold text-gray-900">{current.label} report</h2>
           <p className="text-gray-500">{current.range}</p>
         </div>
 
         <div className="flex gap-2">
-          {periodsWithUuid.map((p) => (
+          {PERIODS.map((p) => (
             <button
-              key={p.uuid}
+              key={p.value}
               type="button"
               aria-pressed={p.value === period}
               onClick={() => setPeriod(p.value)}
@@ -184,23 +153,22 @@ export default function WeeklyMonthlyReports({ expenses }) {
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4 mb-6">
-        <div className="bg-gray-100 p-5 rounded-2xl">
-          <p className="text-sm text-gray-500">Total Spent</p>
-          <p className="text-3xl font-bold mt-2 text-gray-900">
-            {formatPeso(total)}
-          </p>
-        </div>
-        <div className="bg-gray-100 p-5 rounded-2xl">
-          <p className="text-sm text-gray-500">Expenses Recorded</p>
-          <p className="text-3xl font-bold mt-2 text-gray-900">{list.length}</p>
-        </div>
+        {[
+          ["Total Spent", formatPeso(total)],
+          ["Expenses Recorded", list.length],
+        ].map(([label, value]) => (
+          <div key={label} className="bg-gray-100 p-5 rounded-2xl">
+            <p className="text-sm text-gray-500">{label}</p>
+            <p className="text-3xl font-bold mt-2 text-gray-900">{value}</p>
+          </div>
+        ))}
       </div>
 
       <GenerateReport
-        key={current.uuid}
+        key={period}
         title={`TIGOM ${current.label} Report`}
         expenses={list}
-        categories={categories}
+        categories={groupByCategory(list)}
         total={total}
       />
     </section>
