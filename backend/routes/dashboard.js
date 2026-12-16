@@ -15,7 +15,7 @@ router.get('/:userId', async (req, res) => {
     const db = await dbPromise;
 
     // Settings row is created with defaults the first time it is needed
-    await db.run('INSERT OR IGNORE INTO user_settings (user_id) VALUES (?)', [userId]);
+    await db.run('INSERT OR IGNORE INTO user_settings (user_id, budget_limit, savings_target) VALUES (?, NULL, NULL)', [userId]);
     const settings = await db.get('SELECT * FROM user_settings WHERE user_id = ?', [userId]);
 
     const accounts = await db.all(
