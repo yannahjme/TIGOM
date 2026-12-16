@@ -85,8 +85,10 @@ const dbPromise = open({
       nickname TEXT DEFAULT '',
       school TEXT DEFAULT '',
       budget_period TEXT DEFAULT 'weekly',
-      budget_limit REAL DEFAULT 1000,
-      savings_target REAL DEFAULT 5000,
+      budget_limit REAL,
+      savings_target REAL,
+      monthly_allowance REAL,
+      month_start_day TEXT DEFAULT '1st',
       budget_alerts INTEGER DEFAULT 1,
       impulse_reminders INTEGER DEFAULT 1,
       report_reminders INTEGER DEFAULT 1,
@@ -94,8 +96,18 @@ const dbPromise = open({
     );
   `);
 
-  // Income AND expense entries live here. Every entry also moves an account
-  // balance, which is what the dashboard's "Total balance" adds up.
+  const settingsCols = await db.all('PRAGMA table_info(user_settings);');
+  if (!settingsCols.some((col) => col.name === 'monthly_allowance')) {
+    await db.exec(`
+      BEGIN;
+      ALTER TABLE user_settings ADD COLUMN monthly_allowance REAL;
+      ALTER TABLE user_settings ADD COLUMN month_start_day TEXT DEFAULT '1st';
+      UPDATE user_settings SET budget_limit = NULL, savings_target = NULL
+        WHERE budget_limit = 1000 AND savings_target = 5000;
+      COMMIT;
+    `);
+  }
+
   await db.exec(`
     CREATE TABLE IF NOT EXISTS transactions (
       transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -128,12 +140,10 @@ const dbPromise = open({
     );
   `);
 
-  // Ensure existing databases also get the uuid column, backfilled UUIDs, and unique indexes
   for (const table of UUID_TABLES) {
     await ensureUuidColumn(db, table);
   }
 
-  // One-time move of rows saved by the old expenses table into transactions
   const [{ n: moved }, { n: old }] = [
     await db.get('SELECT COUNT(*) AS n FROM transactions'),
     await db.get('SELECT COUNT(*) AS n FROM expenses'),
@@ -159,7 +169,6 @@ dbPromise.catch((err) => {
   console.error('SQLite initialization error:', err);
 });
 
-// Works BOTH when called directly (db.query) AND after await (const db = await dbPromise; db.query)
 const queryWrapper = async (sql, params = []) => {
   const db = await dbPromise;
   const trimmed = sql.trim().toUpperCase();
@@ -175,9 +184,6 @@ const queryWrapper = async (sql, params = []) => {
 
 dbPromise.query = queryWrapper;
 
-// Run several statements as ONE all-or-nothing unit. The app shares a single
-// SQLite connection, so units are queued to stop other requests slipping
-// statements into the middle of a BEGIN/COMMIT.
 let txQueue = Promise.resolve();
 dbPromise.withTransaction = (work) => {
   const run = txQueue.then(async () => {
