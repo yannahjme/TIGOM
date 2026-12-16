@@ -7,8 +7,10 @@ const toClient = (row) => ({
   nickname: row.nickname,
   school: row.school,
   budgetPeriod: row.budget_period,
-  budgetLimit: row.budget_limit,
-  savingsTarget: row.savings_target,
+  budgetLimit: row.budget_limit ?? '',
+  savingsTarget: row.savings_target ?? '',
+  monthlyAllowance: row.monthly_allowance ?? '',
+  monthStartDay: row.month_start_day || '1st',
   budgetAlerts: Boolean(row.budget_alerts),
   impulseReminders: Boolean(row.impulse_reminders),
   reportReminders: Boolean(row.report_reminders),
@@ -16,7 +18,7 @@ const toClient = (row) => ({
 
 // Get the user's settings row, creating it with defaults the first time
 const findSettings = async (db, userId) => {
-  await db.run('INSERT OR IGNORE INTO user_settings (user_id) VALUES (?)', [userId]);
+  await db.run('INSERT OR IGNORE INTO user_settings (user_id, budget_limit, savings_target) VALUES (?, NULL, NULL)', [userId]);
   return db.get('SELECT * FROM user_settings WHERE user_id = ?', [userId]);
 };
 
@@ -36,16 +38,21 @@ router.put('/:userId', async (req, res) => {
     const db = await dbPromise;
     const current = toClient(await findSettings(db, req.params.userId));
     const next = { ...current, ...req.body };
-    const limit = Number(next.budgetLimit);
-    const target = Number(next.savingsTarget);
+    // A blank field is stored as NULL, not as 0 or a default amount
+    const toAmount = (v) => (v === '' || v == null ? null : Number(v));
+    const limit = toAmount(next.budgetLimit);
+    const target = toAmount(next.savingsTarget);
+    const allowance = toAmount(next.monthlyAllowance);
+    const isValid = (n) => n === null || n >= 0;
 
-    if (!['weekly', 'monthly'].includes(next.budgetPeriod) || !(limit >= 0) || !(target >= 0)) {
+    if (!['weekly', 'monthly'].includes(next.budgetPeriod) || ![limit, target, allowance].every(isValid)) {
       return res.status(400).json({ message: 'Please check your budget values.' });
     }
 
     await db.run(
       `UPDATE user_settings SET nickname = ?, school = ?, budget_period = ?,
-         budget_limit = ?, savings_target = ?, budget_alerts = ?,
+         budget_limit = ?, savings_target = ?, monthly_allowance = ?,
+         month_start_day = ?, budget_alerts = ?,
          impulse_reminders = ?, report_reminders = ?
        WHERE user_id = ?`,
       [
@@ -54,6 +61,8 @@ router.put('/:userId', async (req, res) => {
         next.budgetPeriod,
         limit,
         target,
+        allowance,
+        next.monthStartDay === '15th' ? '15th' : '1st',
         next.budgetAlerts ? 1 : 0,
         next.impulseReminders ? 1 : 0,
         next.reportReminders ? 1 : 0,
