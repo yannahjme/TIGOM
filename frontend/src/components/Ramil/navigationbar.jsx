@@ -26,7 +26,7 @@ const menuItems = [
   { name: "Transaction History", path: "/transactions", icon: FileText, ready: true },
   { name: "Allowance & Budget", path: "/budget-management", icon: Wallet, ready: true },
   { name: "Debt Tracker", path: "/debt-tracker", icon: HandCoins, ready: true },
-  { name: "Savings Goals", path: "/savings", icon: Goal, ready: true },
+  { name: "Wishlist", path: "/savings", icon: Goal, ready: true },
   { name: "Analytics", path: "/analytics", icon: BarChart3, ready: true },
   { name: "Settings", path: "/settings", icon: Settings, ready: true },
 ];
