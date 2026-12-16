@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Download, LogOut, RotateCcw, Save } from "lucide-react";
+import { LogOut, Save } from "lucide-react";
 import { notifyDataChanged } from "../../lib/api";
 
 const API_BASE = "http://localhost:3001";
@@ -286,32 +286,6 @@ export default function Settings() {
     }
   };
 
-  const handleExportJson = () => {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      user: { id: userId, name: account.name, email: account.email },
-      settings: prefs,
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "tigom-settings.json";
-    link.click();
-    URL.revokeObjectURL(url);
-    succeed("Exported settings as JSON.");
-  };
-
-  const handleResetLocal = () => {
-    if (!window.confirm("Reset local preferences back to default values?")) return;
-    localStorage.setItem(settingsKey(), JSON.stringify(DEFAULT_SETTINGS));
-    setPrefs(DEFAULT_SETTINGS);
-    notifyDataChanged();
-    succeed("Preferences reset to default.");
-  };
-
   const handleLogout = () => {
     ["isLoggedIn", "tigomUser", "tigomToken", "tigom_token", "profile"].forEach(
       (key) => localStorage.removeItem(key)
@@ -333,7 +307,7 @@ export default function Settings() {
             </p>
             <h1 className="text-4xl font-bold text-gray-900 mt-1">Settings</h1>
             <p className="text-sm text-gray-500 mt-1">
-              Adjust your account, budget limits, notifications, and data preferences.
+              Adjust your account, budget limits, notifications, and security.
             </p>
           </div>
 
@@ -557,7 +531,7 @@ export default function Settings() {
           {/* Data & Security */}
           <SectionCard
             title="Data and security"
-            subtitle="Manage your password, local preferences, and session."
+            subtitle="Manage your password and session."
           >
             <form onSubmit={changePassword} className="space-y-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
@@ -599,24 +573,6 @@ export default function Settings() {
             </form>
 
             <div className="pt-4 border-t border-gray-100 space-y-2.5">
-              <button
-                type="button"
-                onClick={handleExportJson}
-                className="w-full flex items-center justify-center gap-2 border border-gray-200 hover:bg-gray-50 text-gray-800 font-semibold text-sm py-2.5 px-4 rounded-xl cursor-pointer transition"
-              >
-                <Download size={16} />
-                Export settings (JSON)
-              </button>
-
-              <button
-                type="button"
-                onClick={handleResetLocal}
-                className="w-full flex items-center justify-center gap-2 border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold text-sm py-2.5 px-4 rounded-xl cursor-pointer transition"
-              >
-                <RotateCcw size={16} />
-                Reset preferences
-              </button>
-
               <button
                 type="button"
                 onClick={handleLogout}
